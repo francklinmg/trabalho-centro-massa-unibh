@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Por que um caminhão tomba?</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#D9DEE5; --panel:#F4F6F8; --ink:#1B2433; --muted:#566074; --line:#C5CCD6;
+  --yellow:#F2B705; --night:#1B2433; --night-ink:#F4F6F8; --sky:#DCE7F0;
+  --truck:#F2B705; --truck-d:#B98700; --tire:#20242C; --ground:#8C7B67;
+  --ok:#17804F; --bad:#CF3A22; --cm:#7A2BD9;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A0D12; --panel:#1B212B; --ink:#EEF1F5; --muted:#A3AEBF; --line:#323B49;
+    --sky:#243242; --ground:#6E5F4D; --tire:#0B0D11; --ok:#3CC084; --bad:#FF6A52; --cm:#B98BFF;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A0D12; --panel:#1B212B; --ink:#EEF1F5; --muted:#A3AEBF; --line:#323B49;
+  --sky:#243242; --ground:#6E5F4D; --tire:#0B0D11; --ok:#3CC084; --bad:#FF6A52; --cm:#B98BFF;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
+.feed{height:100%;max-width:480px;margin:0 auto;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;box-shadow:0 0 0 1px var(--line)}
+.feed::-webkit-scrollbar{display:none}
+.card{height:100%;scroll-snap-align:start;scroll-snap-stop:always;padding:56px 24px 28px;display:flex;flex-direction:column;justify-content:center;gap:14px;position:relative;overflow:hidden}
+.yellow{background:var(--yellow);color:#1B2433}
+.night{background:var(--night);color:var(--night-ink)}
+.light{background:var(--panel);color:var(--ink)}
+h1,h2{margin:0;font-weight:800;letter-spacing:-.025em;line-height:1.05}
+h1{font-size:clamp(2.2rem,9vw,3rem)} h2{font-size:clamp(1.7rem,7vw,2.3rem)}
+p{margin:0;font-size:1.08rem;max-width:36ch}
+.small{font-size:.92rem;opacity:.8}
+.fig{background:var(--sky);border-radius:18px;padding:6px;display:flex;gap:6px;color:var(--ink)}
+.fig .it{flex:1;min-width:0;text-align:center;font-size:.9rem;font-weight:600}
+.fig svg{display:block;width:100%;height:auto;max-height:32vh}
+.live{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){.rock{transform-origin:160px 80px;animation:rock 3.2s ease-in-out infinite}}
+@keyframes rock{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.lbl{paint-order:stroke;stroke:var(--sky);stroke-width:4px;stroke-linejoin:round}
+.tri{transform-origin:230px 175px}
+@media (prefers-reduced-motion:no-preference){.tri{animation:tilt 6s ease-in-out infinite}}
+@media (prefers-reduced-motion:reduce){.tri{transform:rotate(35.5deg)}}
+@keyframes tilt{0%,15%{transform:rotate(0)}55%,82%{transform:rotate(35.5deg)}100%{transform:rotate(0)}}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:8px}
+.steps li{counter-increment:s;background:var(--bg);border-radius:12px;padding:8px 12px 8px 42px;position:relative;font-size:.95rem}
+.steps li::before{content:counter(s);position:absolute;left:10px;top:8px;width:22px;height:22px;border-radius:50%;background:var(--night);color:var(--night-ink);font-weight:800;font-size:.85rem;display:grid;place-items:center}
+.steps b{font-weight:800}
+.res{background:var(--bad);color:#fff;border-radius:12px;padding:10px 14px;font-weight:600}
+.list{display:flex;flex-direction:column;gap:10px}
+.list div{border-left:4px solid var(--yellow);padding:2px 0 2px 12px;font-size:1.02rem}
+.tile h3{margin:0 0 4px;font-size:1.1rem}
+.tile p{font-size:.92rem;opacity:.9}
+.long{max-width:none;font-size:1rem;line-height:1.42}
+.team{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 12px}
+.mem{margin:0;width:calc(25% - 12px);text-align:center}
+.ph{width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--yellow);color:#1B2433;display:grid;place-items:center;font-weight:800;font-size:1.4rem}
+.ph img,.ph svg{width:100%;height:100%;object-fit:cover;display:block}
+.mem figcaption{margin-top:6px;font-size:.82rem;font-weight:600;line-height:1.15}
+.fig .it span{display:block;padding:0 0 6px}
+.ok{color:var(--ok)} .bad{color:var(--bad)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--night);color:var(--night-ink);border-radius:16px;padding:14px 12px}
+.yellow .tile{background:#1B2433}
+.tile b{display:block;font-size:2rem;line-height:1;margin:4px 0}
+.tile span{font-size:.88rem;opacity:.85}
+.formula{font-size:1.5rem;font-weight:800;background:var(--night);color:var(--night-ink);border-radius:16px;padding:16px;text-align:center}
+.yellow .formula{background:#1B2433;color:#F4F6F8}
+.night .formula{background:var(--yellow);color:#1B2433}
+.next{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;border:2px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:1.3rem;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.hint .next{animation:bob 1.6s ease-in-out infinite}}
+@keyframes bob{50%{transform:translate(-50%,6px)}}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{font:inherit;font-size:1.02rem;text-align:left;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:52px}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--panel))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--panel))}
+.fb{display:none;border-radius:14px;padding:12px 14px;background:var(--bg);font-size:.98rem}
+.fb.show{display:block}
+.btn{font:inherit;font-weight:600;padding:12px 18px;border-radius:12px;border:0;background:var(--night);color:var(--night-ink);cursor:pointer;min-height:46px}
+.yellow .btn{background:#1B2433;color:#F4F6F8}
+.btn.alt{background:transparent;color:inherit;border:2px solid currentColor}
+.btn:disabled{opacity:.45;cursor:default}
+#result{justify-content:safe center;overflow-y:auto}
+.q{font-size:.95rem;color:var(--muted);font-weight:600}
+.score{font-size:4.5rem;font-weight:800;line-height:1}
+button:focus-visible{outline:3px solid var(--cm);outline-offset:2px}
+.prog{position:fixed;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);width:min(480px,100%);display:flex;gap:3px;padding:10px 14px;z-index:5;pointer-events:none}
+.prog i{flex:1;height:4px;border-radius:2px;background:rgba(128,128,128,.45)}
+.prog i.on{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+</style>
+</head>
+<body>
+<div class="prog" id="prog" aria-hidden="true"></div>
+<main class="feed" id="feed" tabindex="0" aria-label="Feed explicativo sobre tombamento de caminhões">
+
+<section class="card yellow hint">
+  <h1>Por que um caminhão gigante tomba?</h1>
+  <p>Deslize para cima. Em 2 minutos você entende, e no final tem um quiz de 3 perguntas.</p>
+  <div class="fig" data-t='[{"a":58,"h":"low","s":"mid"}]'></div>
+  <p class="small">Trabalho A3 · Centro Universitário de Belo Horizonte</p>
+  <button class="next" aria-label="Próximo">↓</button>
+</section>
+
+<section class="card light">
+  <h2>Sobre o nosso trabalho</h2>
+  <p class="long">O tombamento de caminhões fora de estrada é um dos acidentes mais graves da operação em mineração. Esses veículos são pesados e transportam cargas de grande massa em caçambas altas. Mas afinal, o que mantém um caminhão desse porte em equilíbrio? A resposta está principalmente na posição do seu <b>Centro de Massa (CM)</b>.</p>
+  <button class="next" aria-label="Próximo">↓</button>
+</section>
+
+<section class="card yellow">
+  <h2>Por que a carga importa?</h2>
+  <p class="long">Você sabia que a forma como um caminhão é carregado pode mudar sua estabilidade? Quando a carga fica muito alta ou deslocada para um dos lados, a posição do Centro de Massa muda, podendo fazer o caminhão tombar com uma inclinação menor. Por isso, a altura e a distribuição da carga são fundamentais para a estabilidade do veículo.</p>
+  <button class="next" aria-label="Próximo">↓</button>
+</section>
+
+<section class="card light">
+  <h2>O que investigamos?</h2>
+  <p class="long">Nosso grupo investigou como a quantidade e a distribuição da carga influenciam a posição do Centro de Massa (CM) de um caminhão fora de estrada e como essas mudanças afetam seu ângulo crítico de tombamento.</p>
+  <button class="next" aria-label="Próximo">↓</button>
+</section>
+
+<section class="card night">
+  <h2>Todo objeto tem um ponto de equilíbrio</h2>
+  <p>É o <b>centro de massa</b> (CM): o ponto onde o peso inteiro parece estar concentrado.</p>
+  <div class="fig" id="ruler"></div>
+  <p>No caminhão, o CM fica entre o chassi e a carga. Se a carga fica mais alta ou mais para um lado, o CM vai junto.</p>
+  <button class="next" aria-label="Próximo">↓</button>
+</section>
+
+<section class="card light">
+  <h2>A linha do peso</h2>
+  <p>O peso do caminhão sempre puxa reto para baixo. A <b>linha do peso</b> (pontilhada) mostra essa direção: sai da bolinha roxa, o centro de massa, e desce na vertical até o chão.</p>
+  <p>O que importa é onde ela toca o chão. Se toca <b class="ok">entre os pneus</b>, o chão segura o caminhão. Se toca <b class="bad">fora do pneu de baixo</b> (o triângulo vermelho), nada o segura daquele lado e ele tomba.</p>
+  <div class="fig" data-t='[{"a":55,"h":"low","s":"down"}]'></div>
+  <p class="small">Veja a rampa subir: a linha do peso vai andando para o lado até sair de cima dos pneus.</p>
+  <button class="next" aria-label="Próximo">↓</button>
+</section>
+
+<section class="card yellow">
+  <h2>Carga alta é convite para deitar</h2>
+  <p>Carga mais alta puxa o CM para cima, e com o CM alto a linha do peso sai dos pneus com menos inclinação. Mesma rampa de 45°, só a altura muda.</p>
+  <div class="fig" data-t='[{"a":45,"h":"low","s":"mid","c":"<span class=ok>Baixa: aguenta até 52,5°</span>"},{"a":45,"h":"high","s":"mid","c":"<span class=bad>Alta: só até 42,3°</span>"}]'></div>
+  <p><b>Só por subir a carga, o limite caiu 10,3°.</b></p>
+  <button class="next" aria-label="Próximo">↓</button>
+</section>
+
+<section class="card night">
+  <h2>O lado da carga também conta</h2>
+  <p>A mesma carga em rampa de 50°. Do lado que desce, o CM e a linha do peso ficam mais perto do pneu de baixo.</p>
+  <div class="fig" data-t='[{"a":50,"h":"low","s":"up","c":"<span class=ok>Lado que sobe: 56,4°</span>"},{"a":50,"h":"low","s":"down","c":"<span class=bad>Lado que desce: 47,8°</span>"}]'></div>
+  <p>Diferença de <b>8,7°</b> no ângulo de tombamento.</p>
+  <button class="next" aria-label="Próximo">↓</button>
+</section>
+
+<section class="card light">
+  <h2>Pesado nem sempre tomba primeiro</h2>
+  <p>No nosso simulador, dobrar a massa melhorou o resultado.</p>
+  <div class="tiles">
+    <div class="tile"><span>12 toneladas, carga só no alto</span><b>34,3°</b><span>CM em 2,20 m</span></div>
+    <div class="tile"><span>24 toneladas, tudo cheio e centrado</span><b>36,9°</b><span>CM em 2,00 m</span></div>
+  </div>
+  <p>Quem manda é a <b>posição do CM</b>, não a balança.</p>
+  <button class="next" aria-label="Próximo">↓</button>
+</section>
+
+<section class="card yellow">
+  <h2>A fórmula, sem medo</h2>
+  <div class="formula">θ<sub>crit</sub> = arctan( dist ÷ y<sub>cm</sub> )</div>
+  <p><b>dist</b> é a distância do CM até a aresta de tombamento (o pneu de baixo): quanto a linha do peso ainda pode andar antes de sair dos pneus. <b>y<sub>cm</sub></b> é a altura do CM.</p>
+  <p>Aproximou o CM da aresta ou subiu o CM? O ângulo diminui. A massa nem aparece na conta.</p>
+  <p class="small">Pior caso do trabalho: coluna carregada com 3 × 4000 kg do lado que desce, tomba com apenas 24,8°.</p>
+  <button class="next" aria-label="Próximo">↓</button>
+</section>
+
+<section class="card night">
+  <h2>A fórmula no desenho</h2>
+  <div class="fig"><svg viewBox="0 0 320 210" role="img" aria-label="Triângulo com a altura do centro de massa, a distância até a aresta e o ângulo crítico. O triângulo gira até o lado inclinado ficar na vertical."><line x1="30" y1="175" x2="300" y2="175" stroke="var(--ink)" stroke-width="2"/><line x1="230" y1="14" x2="230" y2="175" stroke="var(--ok)" stroke-width="2.5" stroke-dasharray="6 5"/><text class="lbl" x="236" y="26" font-size="12" font-weight="700" fill="var(--ok)">linha do peso</text><g class="tri"><polygon points="230,175 140,49 230,49" fill="var(--cm)" fill-opacity=".14"/><line x1="230" y1="49" x2="230" y2="175" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 4"/><line x1="140" y1="49" x2="230" y2="49" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 4"/><line x1="230" y1="175" x2="140" y2="49" stroke="var(--cm)" stroke-width="3.5"/><path d="M230 139 A36 36 0 0 0 209.1 145.7" fill="none" stroke="var(--cm)" stroke-width="2.5"/><circle cx="140" cy="49" r="8" fill="var(--cm)" stroke="#fff" stroke-width="2.5"/><polygon points="230,175 223,189 237,189" fill="var(--bad)"/><text class="lbl" x="238" y="118" font-size="14" font-weight="700" fill="var(--ink)">y<tspan font-size="10" dy="3">cm</tspan></text><text class="lbl" x="185" y="41" font-size="14" font-weight="700" text-anchor="middle" fill="var(--ink)">dist</text><text class="lbl" x="128" y="46" font-size="13" font-weight="700" text-anchor="end" fill="var(--cm)">CM</text><text class="lbl" x="190" y="165" font-size="13" font-weight="700" text-anchor="middle" fill="var(--cm)">θ<tspan font-size="10" dy="3">crit</tspan></text></g></svg></div>
+  <p><b>y<sub>cm</sub></b> é a altura do CM e <b>dist</b> é a distância na horizontal até o pneu de baixo (o triângulo vermelho).</p>
+  <p>Quando a rampa chega a <b>θ<sub>crit</sub></b>, o lado inclinado do triângulo fica na vertical: a linha do peso passa exatamente pelo pneu de baixo. Esse é o limite.</p>
+  <button class="next" aria-label="Próximo">↓</button>
+</section>
+
+<section class="card light">
+  <h2>Exemplo passo a passo</h2>
+  <p class="small">Pior caso do trabalho (S7): 3 caixas de 4000 kg empilhadas do lado que desce, com caminhão vazio de 6000 kg.</p>
+  <ol class="steps">
+    <li><b>Massa total:</b> 6000 + 3 × 4000 = 18 000 kg</li>
+    <li><b>Altura do CM:</b> (6000·1,10 + 4000·3,30 + 4000·2,30 + 4000·1,30) ÷ 18 000 = <b>1,90 m</b></li>
+    <li><b>Deslocamento lateral:</b> (3 × 4000 · 0,933) ÷ 18 000 = <b>0,62 m</b> para o lado que desce</li>
+    <li><b>Distância à aresta:</b> dist = 1,50 − 0,62 = <b>0,88 m</b></li>
+    <li><b>Ângulo crítico:</b> arctan(0,88 ÷ 1,90) = <b>24,8°</b></li>
+  </ol>
+  <div class="res">Tomba a 24,8°. O caminhão vazio só tomba a 53,7°.</div>
+  <button class="next" aria-label="Próximo">↓</button>
+</section>
+
+<section class="card yellow">
+  <h2>Por que a massa some da conta?</h2>
+  <p>O peso tenta girar o caminhão em torno do pneu de baixo. Esse giro (o torque) é:</p>
+  <div class="formula" style="font-size:1.15rem">τ = M·g·( dist·cosθ − y<sub>cm</sub>·senθ )</div>
+  <p>No limite, o torque é zero. Como <b>M·g</b> multiplica tudo, ele se cancela e sobra só <b>tan θ = dist ÷ y<sub>cm</sub></b>.</p>
+  <p>A massa só muda a inércia: com mais massa o giro fica mais lento, mas o ângulo em que ele começa é o mesmo.</p>
+  <button class="next" aria-label="Próximo">↓</button>
+</section>
+
+<section class="card night">
+  <h2>Na mineração de verdade</h2>
+  <div class="list">
+    <div><b>Caçamba levantada</b> para descarregar eleva ainda mais o CM e reduz o ângulo crítico.</div>
+    <div><b>Boas práticas:</b> carregar de baixo para cima, centralizar a carga e reduzir a velocidade em rampas e terrenos inclinados.</div>
+    <div><b>Subida é pior que lateral:</b> com tudo cheio, o limite frontal é 27,7°, contra 36,9° na lateral.</div>
+    <div><b>Teste da indústria:</b> a mesa inclinável (norma SAE J2180) é exatamente o ensaio que reproduzimos.</div>
+  </div>
+  <button class="next" aria-label="Próximo">↓</button>
+</section>
+
+<section class="card light">
+  <h2>Como testamos</h2>
+  <div class="tiles">
+    <div class="tile"><h3>Simulador 3D</h3><p>Feito em HTML e Three.js. Calcula CM, inércia, ângulo crítico e torque em tempo real. Rodamos 10 simulações.</p></div>
+    <div class="tile"><h3>Protótipo</h3><p>Plataforma inclinável impressa em 3D, com motor de passo e ESP32, e miniatura com gavetas e ímãs.</p></div>
+  </div>
+  <p>O ângulo crítico depende só de proporções, então a miniatura dá o mesmo θ<sub>crit</sub> do caminhão real, se a distribuição de massas for mantida.</p>
+  <p class="small">Próximo passo: medir o ângulo no protótipo e comparar com o calculado.</p>
+  <button class="next" aria-label="Próximo">↓</button>
+</section>
+
+<section class="card night hint">
+  <h2>Hora do quiz</h2>
+  <p>3 perguntas rápidas. Toque na resposta que acha certa.</p>
+  <button class="next" aria-label="Próximo">↓</button>
+</section>
+
+<div id="quiz" style="display:contents"></div>
+
+<section class="card yellow" id="result">
+  <p class="q">Resultado</p>
+  <div class="score" id="score">0/3</div>
+  <h2 id="rtitle"></h2>
+  <p id="rtext"></p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn" id="redo">Refazer quiz</button>
+    <button class="btn alt" id="top">Voltar ao início</button>
+  </div>
+</section>
+
+<section class="card night">
+  <h2>Nosso grupo</h2>
+  <div class="team">
+    <figure class="mem"><div class="ph" role="img" aria-label="Foto de Alice Sena">AS</div><figcaption>Alice Sena</figcaption></figure>
+    <figure class="mem"><div class="ph" role="img" aria-label="Foto de Aline Almeida">AA</div><figcaption>Aline Almeida</figcaption></figure>
+    <figure class="mem"><div class="ph" role="img" aria-label="Foto de Débora Dias">DD</div><figcaption>Débora Dias</figcaption></figure>
+    <figure class="mem"><div class="ph" role="img" aria-label="Foto de Francklin Araújo">FA</div><figcaption>Francklin Araújo</figcaption></figure>
+    <figure class="mem"><div class="ph" role="img" aria-label="Foto de Johann Sicherl">JS</div><figcaption>Johann Sicherl</figcaption></figure>
+    <figure class="mem"><div class="ph" role="img" aria-label="Foto de Victoria Ferreira">VF</div><figcaption>Victoria Ferreira</figcaption></figure>
+    <figure class="mem"><div class="ph" role="img" aria-label="Foto de Felipe Telles">FT</div><figcaption>Felipe Telles</figcaption></figure>
+  </div>
+  <p class="small" style="text-align:center">Trabalho A3 · Centro Universitário de Belo Horizonte</p>
+  <button class="next" aria-label="Próximo">↓</button>
+</section>
+</main>
+
+<script>
+(function(){
+  var OK="var(--ok)",BAD="var(--bad)";
+  function truck(o){
+    var S=24,PX=150,PY=132,a=o.a;
+    var yc=o.h==="low"?1.3:3.3,zc=o.s==="up"?-.933:o.s==="down"?.933:0;
+    var y=(6600+2000*yc)/8000,z=2000*zc/8000,dist=1.5-z,crit=Math.atan(dist/y)*180/Math.PI;
+    var ex=a>crit?Math.min(20,(a-crit)*1.4):0,r=(a+ex)*Math.PI/180;
+    var cx=(-1.5+z)*S,cy=-y*S;
+    var wx=PX+cx*Math.cos(r)-cy*Math.sin(r),wy=PY+cx*Math.sin(r)+cy*Math.cos(r);
+    var col=wx>PX?BAD:OK,bot=Math.max(162,wy+8);
+    var s='<svg viewBox="0 0 220 170" role="img" aria-label="Caminhão a '+a+' graus">';
+    s+='<g transform="translate('+PX+','+PY+') rotate('+a+')"><polygon points="-200,0 70,0 70,30 -200,30" fill="var(--ground)"/><line x1="-200" y1="0" x2="70" y2="0" stroke="var(--ink)" stroke-width="2"/></g>';
+    s+='<g transform="translate('+PX+','+PY+') rotate('+(a+ex)+')">';
+    s+='<rect x="'+-2.85*S+'" y="'+-3.8*S+'" width="'+2.7*S+'" height="'+2.7*S+'" rx="3" fill="var(--truck)" fill-opacity=".2" stroke="var(--truck-d)" stroke-width="2"/>';
+    if(o.s!=="none")s+='<rect x="'+((-1.5+zc)*S-.425*S)+'" y="'+(-yc*S-.425*S)+'" width="'+.85*S+'" height="'+.85*S+'" rx="3" fill="var(--truck-d)" stroke="var(--ink)" stroke-width="1.5"/>';
+    s+='<rect x="'+-3*S+'" y="'+-1.15*S+'" width="'+3*S+'" height="'+.45*S+'" rx="3" fill="var(--truck)" stroke="var(--truck-d)" stroke-width="1.5"/>';
+    s+='<rect x="'+-3*S+'" y="'+-S+'" width="'+.42*S+'" height="'+S+'" rx="5" fill="var(--tire)"/><rect x="'+-.42*S+'" y="'+-S+'" width="'+.42*S+'" height="'+S+'" rx="5" fill="var(--tire)"/>';
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="6" fill="var(--cm)" stroke="#fff" stroke-width="2"/></g>';
+    s+='<line x1="'+wx+'" y1="'+wy+'" x2="'+wx+'" y2="'+bot+'" stroke="'+col+'" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="'+wx+'" cy="'+bot+'" r="3.5" fill="'+col+'"/>';
+    s+='<polygon points="'+PX+','+PY+' '+(PX-7)+','+(PY+14)+' '+(PX+7)+','+(PY+14)+'" fill="var(--bad)"/></svg>';
+    return {s:s,bad:wx>PX};
+  }
+  var rmo=matchMedia("(prefers-reduced-motion:reduce)").matches,anims=[],raf=0;
+  function ease(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2}
+  function angleAt(T,t){var c=t%5700;if(c<3200)return T*ease(c/3200);if(c<4700)return T;if(c<5400)return T*(1-ease((c-4700)/700));return 0}
+  function paint(an,a){
+    var r=(an.fn||truck)({a:a,h:an.o.h,s:an.o.s});
+    an.box.innerHTML=r.s;
+    an.live.className="live "+(r.bad?"bad":"ok");
+    an.live.textContent=(an.lab||"Rampa ")+Math.round(a)+"°: "+(r.bad?(an.no||"tombou"):(an.yes||"estável"));
+  }
+  function tick(now){
+    var any=false;
+    anims.forEach(function(an){if(an.on){any=true;paint(an,angleAt(an.o.a,now-an.t0))}});
+    raf=any?requestAnimationFrame(tick):0;
+  }
+  document.querySelectorAll(".fig[data-t]").forEach(function(f){
+    var card=f.closest(".card");
+    JSON.parse(f.dataset.t).forEach(function(o){
+      var d=document.createElement("div");d.className="it";
+      var box=document.createElement("div"),cap=document.createElement("div"),live=document.createElement("span");
+      cap.innerHTML=o.c||"";
+      d.appendChild(box);d.appendChild(cap);d.appendChild(live);f.appendChild(d);
+      var an={o:o,box:box,live:live,card:card,on:false,t0:0};
+      anims.push(an);paint(an,rmo?o.a:0);
+    });
+  });
+  if(!rmo){
+    var aio=new IntersectionObserver(function(es){
+      es.forEach(function(e){anims.forEach(function(an){if(an.card===e.target){an.on=e.isIntersecting;if(an.on)an.t0=performance.now()}})});
+      if(!raf)raf=requestAnimationFrame(tick);
+    },{root:document.getElementById("feed"),threshold:.55});
+    var seen=[];anims.forEach(function(an){if(seen.indexOf(an.card)<0){seen.push(an.card);aio.observe(an.card)}});
+  }
+  // régua em equilíbrio
+  document.getElementById("ruler").innerHTML='<svg viewBox="0 0 320 150" role="img" aria-label="Régua equilibrada sobre um apoio, balançando levemente, com o centro de massa sobre o apoio"><polygon points="160,78 140,130 180,130" fill="var(--ground)"/><g class="rock"><rect x="30" y="62" width="260" height="14" rx="4" fill="var(--truck)" stroke="var(--truck-d)" stroke-width="2"/><rect x="48" y="40" width="30" height="22" rx="3" fill="var(--truck-d)"/><rect x="242" y="40" width="30" height="22" rx="3" fill="var(--truck-d)"/><circle cx="160" cy="55" r="9" fill="var(--cm)" stroke="#fff" stroke-width="3"/><text x="175" y="45" font-size="14" font-weight="700" fill="var(--cm)">CM</text></g><text x="160" y="146" font-size="12" text-anchor="middle" fill="var(--ink)">equilibra aqui</text></svg>';
+
+  // próximo
+  var feed=document.getElementById("feed"),rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  function go(el){if(el)el.scrollIntoView({behavior:rm?"auto":"smooth",block:"start"})}
+  feed.addEventListener("click",function(e){var b=e.target.closest(".next");if(b){var n=b.closest(".card").nextElementSibling;go(n&&n.id==="quiz"?n.firstElementChild:n)}});
+
+  // quiz
+  var Q=[
+   {q:"O que mais decide o ângulo em que o caminhão tomba?",o:["O peso total da carga","A posição do centro de massa","O tamanho dos pneus"],a:1,e:"Isso mesmo. θcrit = arctan(dist ÷ ycm) depende da posição do CM, e a massa nem aparece na conta."},
+   {q:"Duas cargas iguais, uma baixa e outra alta, na mesma rampa. Qual caminhão tomba primeiro?",o:["Os dois tombam juntos","O de carga baixa","O de carga alta"],a:2,e:"Carga alta eleva o CM, e o ângulo crítico diminui. No trabalho, subir a carga tirou 10,3° do limite."},
+   {q:"A mesma carga pode ficar do lado que sobe ou do lado que desce da rampa. Em qual o caminhão tomba mais cedo?",o:["Lado que desce","Lado que sobe","Tanto faz"],a:0,e:"No lado que desce, o CM fica mais perto da aresta de tombamento: a distância cai de 1,50 m para 1,27 m."}
+  ];
+  var quiz=document.getElementById("quiz"),score=0,done=0;
+  function build(){
+    quiz.innerHTML="";score=0;done=0;
+    Q.forEach(function(it,i){
+      var c=document.createElement("section");c.className="card light";
+      c.innerHTML='<p class="q">Pergunta '+(i+1)+' de 3</p><h2 style="font-size:clamp(1.4rem,6vw,1.9rem)">'+it.q+'</h2><div class="opts"></div><div class="fb"></div>';
+      var box=c.querySelector(".opts"),fb=c.querySelector(".fb");
+      it.o.forEach(function(t,k){
+        var b=document.createElement("button");b.className="opt";b.textContent=t;
+        b.addEventListener("click",function(){
+          var ok=k===it.a;if(ok)score++;done++;
+          Array.prototype.forEach.call(box.children,function(x,j){x.disabled=true;if(j===it.a)x.classList.add("right");else if(x===b)x.classList.add("wrong")});
+          fb.innerHTML=(ok?"<b class=ok>Acertou!</b> ":"<b class=bad>Quase.</b> ")+it.e+'<div style="margin-top:10px"><button class="btn">'+(i<2?"Próxima":"Ver resultado")+'</button></div>';
+          fb.classList.add("show");
+          fb.querySelector(".btn").addEventListener("click",function(){go(c.nextElementSibling||document.getElementById("result"))});
+          if(done===3)finish();
+        });
+        box.appendChild(b);
+      });
+      quiz.appendChild(c);
+    });
+    document.getElementById("score").textContent="0/3";
+    document.getElementById("rtitle").textContent="Responda o quiz";
+    document.getElementById("rtext").textContent="Volte e responda as 3 perguntas.";
+    prog();
+  }
+  function finish(){
+    document.getElementById("score").textContent=score+"/3";
+    var m=[["Vamos de novo?","O centro de massa é traiçoeiro. Role de volta pelos cards e tente outra vez."],["Está no caminho","Você pegou parte da ideia. Revise os cards sobre altura e lado da carga."],["Muito bem!","Falta só um detalhe. Uma revisada rápida e você explica para qualquer um."],["Gabaritou!","Quem manda no tombamento é o centro de massa, e agora você sabe explicar por quê."]][score];
+    document.getElementById("rtitle").textContent=m[0];document.getElementById("rtext").textContent=m[1];
+  }
+  document.getElementById("redo").addEventListener("click",function(){build();go(quiz.firstElementChild)});
+  document.getElementById("top").addEventListener("click",function(){go(feed.firstElementChild)});
+
+  // progresso
+  var P=document.getElementById("prog"),cards,cur=0;
+  function prog(){
+    cards=Array.prototype.slice.call(feed.querySelectorAll(".card"));
+    P.innerHTML="";cards.forEach(function(){P.appendChild(document.createElement("i"))});
+    io.disconnect();cards.forEach(function(c){io.observe(c)});mark();
+  }
+  function mark(){Array.prototype.forEach.call(P.children,function(s,i){s.className=i<=cur?"on":""})}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){cur=cards.indexOf(e.target);mark()}})},{root:feed,threshold:.6});
+  // avatares fictícios (ilustrações) e fotos reais opcionais em fotos/<nome>.jpg|png|webp
+  var AV=[{bg:"#F2B705",sk:"#E8B48A",hr:"#3B2A20",st:"long"},{bg:"#7FB7D9",sk:"#F1CDAF",hr:"#C98A3A",st:"bun"},{bg:"#B9A6E8",sk:"#8D5A3B",hr:"#1E1A18",st:"curly"},{bg:"#8FD0A8",sk:"#D79A6E",hr:"#2B211C",st:"short"},{bg:"#F2A28C",sk:"#F4D2B8",hr:"#6B4A2F",st:"short"},{bg:"#9AC7C0",sk:"#A86B47",hr:"#2A1F1A",st:"long"},{bg:"#E7C46A",sk:"#EBBE98",hr:"#2E2A2A",st:"short"}];
+  function avatar(a){
+    var back="",front='<path d="M33 41C33 22 67 22 67 41C61 33 39 33 33 41Z" fill="'+a.hr+'"/>';
+    if(a.st==="long")back='<rect x="30" y="30" width="40" height="50" rx="18" fill="'+a.hr+'"/>';
+    if(a.st==="bun")back='<circle cx="50" cy="20" r="9" fill="'+a.hr+'"/>';
+    if(a.st==="curly")back=[[34,30],[50,23],[66,30],[31,43],[69,43]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="11" fill="'+a.hr+'"/>'}).join("");
+    return '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="'+a.bg+'"/>'+back+'<path d="M12 100C12 78 30 68 50 68S88 78 88 100Z" fill="#1B2433" opacity=".85"/><rect x="44" y="56" width="12" height="16" fill="'+a.sk+'"/><circle cx="50" cy="43" r="18" fill="'+a.sk+'"/>'+front+'<circle cx="43.5" cy="45" r="1.8" fill="#222"/><circle cx="56.5" cy="45" r="1.8" fill="#222"/><path d="M44 52q6 5 12 0" stroke="#222" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+  }
+  var FB=["alice","aline","debora","francklin","johann","victoria","felipe"],FX=["jpg","png","webp"];
+  document.querySelectorAll(".team .ph").forEach(function(el,i){
+    var nm=el.getAttribute("aria-label").replace("Foto de ","");
+    el.innerHTML=avatar(AV[i]);
+    (function tryExt(k){
+      if(k>=FX.length)return;
+      var im=new Image();
+      im.onload=function(){el.innerHTML="";im.alt="Foto de "+nm;el.appendChild(im)};
+      im.onerror=function(){tryExt(k+1)};
+      im.src="fotos/"+FB[i]+"."+FX[k];
+    })(0);
+  });
+  build();
+})();
+</script>
+</body>
+</html>
