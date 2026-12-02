@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Por que um caminhão tomba?</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{
+  --w:480px; --pad-x:24px; --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  -webkit-text-size-adjust:100%; text-size-adjust:100%;
+  --bg:#D9DEE5; --panel:#F4F6F8; --ink:#1B2433; --muted:#566074; --line:#C5CCD6;
+  --yellow:#F2B705; --night:#1B2433; --night-ink:#F4F6F8; --sky:#DCE7F0;
+  --truck:#F2B705; --truck-d:#B98700; --tire:#20242C; --ground:#8C7B67;
+  --ok:#17804F; --bad:#CF3A22; --cm:#7A2BD9;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A0D12; --panel:#1B212B; --ink:#EEF1F5; --muted:#A3AEBF; --line:#323B49;
+    --sky:#243242; --ground:#6E5F4D; --tire:#0B0D11; --ok:#3CC084; --bad:#FF6A52; --cm:#B98BFF;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A0D12; --panel:#1B212B; --ink:#EEF1F5; --muted:#A3AEBF; --line:#323B49;
+  --sky:#243242; --ground:#6E5F4D; --tire:#0B0D11; --ok:#3CC084; --bad:#FF6A52; --cm:#B98BFF;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.feed{position:relative;height:100%;height:100dvh;max-width:var(--w);margin:0 auto;overflow:hidden;box-shadow:0 0 0 1px var(--line);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline:none}
+/* Navegação estilo stories: só o card atual aparece; se o conteúdo não couber, ele rola por dentro */
+.card{position:absolute;inset:0;display:none;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-y;padding:calc(40px + var(--sat)) var(--pad-x) calc(36px + var(--sab));flex-direction:column;justify-content:safe center;gap:14px}
+.card::-webkit-scrollbar{display:none}
+.card.cur{display:flex}
+.card:not(.cur){display:none!important}
+@media (prefers-reduced-motion:no-preference){.card.in-next{animation:inN .28s ease-out}.card.in-prev{animation:inP .28s ease-out}}
+@keyframes inN{from{opacity:.4;transform:translateX(6%)}to{opacity:1;transform:none}}
+@keyframes inP{from{opacity:.4;transform:translateX(-6%)}to{opacity:1;transform:none}}
+img,svg{max-width:100%}
+button,.opt,input{touch-action:manipulation}
+.yellow{background:var(--yellow);color:#1B2433}
+.night{background:var(--night);color:var(--night-ink)}
+.light{background:var(--panel);color:var(--ink)}
+h1,h2{margin:0;font-weight:800;letter-spacing:-.025em;line-height:1.05}
+h1{font-size:clamp(2.2rem,9vw,3rem)} h2{font-size:clamp(1.7rem,7vw,2.3rem)}
+p{margin:0;font-size:1.08rem;max-width:36ch}
+.small{font-size:.92rem;opacity:.8}
+.fig{background:var(--sky);border-radius:18px;padding:6px;display:flex;gap:6px;color:var(--ink)}
+.fig .it{flex:1;min-width:0;text-align:center;font-size:.9rem;font-weight:600}
+.fig svg{display:block;width:100%;height:auto;max-height:32vh}
+.live{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){.rock{transform-origin:160px 80px;animation:rock 3.2s ease-in-out infinite}}
+@keyframes rock{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.lbl{paint-order:stroke;stroke:var(--sky);stroke-width:4px;stroke-linejoin:round}
+.tri{transform-origin:230px 175px}
+@media (prefers-reduced-motion:no-preference){.tri{animation:tilt 6s ease-in-out infinite}}
+@media (prefers-reduced-motion:reduce){.tri{transform:rotate(35.5deg)}}
+@keyframes tilt{0%,15%{transform:rotate(0)}55%,82%{transform:rotate(35.5deg)}100%{transform:rotate(0)}}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:8px}
+.steps li{counter-increment:s;background:var(--bg);border-radius:12px;padding:8px 12px 8px 42px;position:relative;font-size:.95rem}
+.steps li::before{content:counter(s);position:absolute;left:10px;top:8px;width:22px;height:22px;border-radius:50%;background:var(--night);color:var(--night-ink);font-weight:800;font-size:.85rem;display:grid;place-items:center}
+.steps b{font-weight:800}
+.res{background:var(--bad);color:#fff;border-radius:12px;padding:10px 14px;font-weight:600}
+.list{display:flex;flex-direction:column;gap:10px}
+.list div{border-left:4px solid var(--yellow);padding:2px 0 2px 12px;font-size:1.02rem}
+.tile h3{margin:0 0 4px;font-size:1.1rem}
+.tile p{font-size:.92rem;opacity:.9}
+.long{max-width:none;font-size:1rem;line-height:1.42}
+.brand{align-self:flex-start;display:inline-flex}
+.gp{width:100%;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:var(--sky);display:grid;place-items:center}
+.gp img{width:100%;height:100%;object-fit:cover;display:block}
+.gav{display:flex;justify-content:center;width:100%}
+.gav span{width:15%;aspect-ratio:1;border-radius:50%;overflow:hidden;margin-left:-3%;border:3px solid var(--sky);display:block}
+.gav span:first-child{margin-left:0}
+.gav svg{width:100%;height:100%;display:block}
+.brand svg{height:40px;width:auto;display:block}
+.team{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 12px}
+.mem{margin:0;width:calc(25% - 12px);text-align:center}
+.ph{width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--yellow);color:#1B2433;display:grid;place-items:center;font-weight:800;font-size:1.4rem}
+.ph img,.ph svg{width:100%;height:100%;object-fit:cover;display:block}
+.mem figcaption{margin-top:6px;font-size:.82rem;font-weight:600;line-height:1.15}
+.fig .it span{display:block;padding:0 0 6px}
+.ok{color:var(--ok)} .bad{color:var(--bad)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--night);color:var(--night-ink);border-radius:16px;padding:14px 12px}
+.yellow .tile{background:#1B2433}
+.tile b{display:block;font-size:2rem;line-height:1;margin:4px 0}
+.tile span{font-size:.88rem;opacity:.85}
+.formula{font-size:clamp(1.05rem,5vw,1.5rem);overflow-wrap:anywhere;font-weight:800;background:var(--night);color:var(--night-ink);border-radius:16px;padding:16px;text-align:center}
+.yellow .formula{background:#1B2433;color:#F4F6F8}
+.night .formula{background:var(--yellow);color:#1B2433}
+.formula.sm{font-size:clamp(.95rem,4.2vw,1.2rem)}
+/* setas laterais: só aparecem em computador (mouse) */
+.navbtn{position:absolute;top:50%;z-index:6;width:44px;height:44px;margin-top:-22px;border-radius:50%;border:0;background:rgba(27,36,51,.55);color:#fff;font:inherit;font-size:1.6rem;line-height:1;cursor:pointer;display:none;place-items:center;padding:0 0 3px}
+.navbtn.p{left:8px}.navbtn.n{right:8px}
+.navbtn[hidden]{display:none!important}
+@media (hover:hover) and (pointer:fine){.navbtn{display:grid}.navbtn:hover{background:rgba(27,36,51,.85)}}
+.taphint{position:absolute;left:0;right:0;bottom:calc(12px + var(--sab));text-align:center;font-size:.88rem;font-weight:600;opacity:.75;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.taphint{animation:nudge 1.6s ease-in-out infinite}}
+@keyframes nudge{50%{transform:translateX(6px)}}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{font:inherit;font-size:1.02rem;text-align:left;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:52px}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--panel))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--panel))}
+.fb{display:none;border-radius:14px;padding:12px 14px;background:var(--bg);font-size:.98rem}
+.fb.show{display:block}
+.btn{font:inherit;font-weight:600;padding:12px 18px;border-radius:12px;border:0;background:var(--night);color:var(--night-ink);cursor:pointer;min-height:46px}
+.yellow .btn{background:#1B2433;color:#F4F6F8}
+.btn.alt{background:transparent;color:inherit;border:2px solid currentColor}
+.btn:disabled{opacity:.45;cursor:default}
+#result{justify-content:safe center}
+.q{font-size:.95rem;color:var(--muted);font-weight:600}
+.score{font-size:4.5rem;font-weight:800;line-height:1}
+button:focus-visible{outline:3px solid var(--cm);outline-offset:2px}
+.prog{position:fixed;top:var(--sat);left:50%;transform:translateX(-50%);width:min(var(--w),100%);display:flex;gap:3px;padding:10px 14px;z-index:5;pointer-events:none}
+.prog i{flex:1;height:4px;border-radius:2px;background:rgba(128,128,128,.45)}
+.prog i.on{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+
+.lab{gap:10px}
+.lab .fig svg{max-height:27vh}
+.lab .formula{font-size:clamp(.95rem,4.2vw,1.1rem);padding:10px 12px}
+.ctl{display:grid;grid-template-columns:96px minmax(0,1fr) 84px;align-items:center;gap:10px;font-size:.88rem;font-weight:600}
+.ctl output{text-align:right;font-variant-numeric:tabular-nums}
+.ctl input{width:100%;min-height:40px;accent-color:#1B2433;margin:0}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+.btnrow .btn{flex:1 1 auto}
+
+/* ===== Conta animada (massa some da conta) ===== */
+.eq{display:flex;flex-direction:column;gap:6px;background:#1B2433;color:#F4F6F8;border-radius:16px;padding:14px 16px;font-weight:800;font-size:clamp(.92rem,4.1vw,1.2rem);line-height:1.3;font-variant-numeric:tabular-nums}
+.eq .ln{display:grid;grid-template-columns:4.4em minmax(0,1fr);align-items:baseline;gap:.5em;opacity:0;transform:translateY(8px);transition:opacity .45s ease,transform .45s ease}
+.eq .ln.show{opacity:1;transform:none}
+.eq .ln.past{opacity:.5}
+.eq .tag{font-size:.68em;font-weight:600;color:#F2B705;letter-spacing:.02em;line-height:1.15}
+.eq .fin span:last-child{color:#F2B705}
+.mg{display:inline-block;padding:0 .18em;border-radius:6px;transition:background .3s,color .3s,opacity .5s;text-decoration-color:#FF6A52}
+.mg.hit{background:#CF3A22;color:#fff}
+@media (prefers-reduced-motion:no-preference){.mg.hit{animation:mgp .45s ease-in-out 2}}
+@keyframes mgp{50%{transform:scale(1.18)}}
+.mg.gone{background:transparent;color:inherit;text-decoration:line-through;text-decoration-thickness:3px;opacity:.4}
+.say{min-height:5.6em;font-weight:600}
+@media (min-width:700px) and (min-height:501px){.say{min-height:4.4em}}
+.eq-again{align-self:flex-start;padding:8px 14px;min-height:40px}
+.mdemo{display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.35);border-radius:16px;padding:12px 14px}
+.bar{display:grid;grid-template-columns:72px minmax(0,1fr) 92px;align-items:center;gap:10px;font-size:.88rem;font-weight:600}
+.bar output{text-align:right;font-variant-numeric:tabular-nums}
+.trk{height:14px;border-radius:7px;background:rgba(27,36,51,.15);overflow:hidden}
+.trk i{display:block;height:100%;border-radius:7px}
+.b-ok{background:#17804F}.b-bad{background:#CF3A22}
+.mdemo .ctl{grid-template-columns:72px minmax(0,1fr) 92px}
+.mdemo .small{max-width:none}
+@media (max-width:360px){.bar,.mdemo .ctl{grid-template-columns:60px minmax(0,1fr) 78px;font-size:.8rem}.eq{padding:12px}}
+@media (min-width:700px) and (min-height:501px){.eq{font-size:1.4rem;padding:20px 24px;gap:10px}.bar,.mdemo .ctl{grid-template-columns:100px minmax(0,1fr) 120px;font-size:1rem}.trk{height:18px}}
+
+/* ===== Laboratório da massa ===== */
+#mlab .ctl input{accent-color:#F2B705}
+#mlab .btn.alt{color:var(--night-ink);border-color:rgba(244,246,248,.6);padding:8px 12px;min-height:40px;font-size:.9rem}
+#mlab .btn.alt.sel{background:#F2B705;color:#1B2433;border-color:#F2B705}
+.mform{text-align:left;display:flex;flex-direction:column;gap:3px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.3}
+.mform > div{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:.4em;align-items:baseline}
+.mform .k{font-size:.72em;text-transform:uppercase;letter-spacing:.04em;opacity:.7;font-weight:800}
+.mform .tau{border-top:2px solid rgba(27,36,51,.25);padding-top:4px;margin-top:2px}
+.mform .lim{opacity:.85}
+.mform .nomass{font-size:.8em;opacity:.75}
+.mgv{background:#CF3A22;color:#fff;border-radius:5px;padding:0 .25em}
+.mform .pos{color:#0E6B40}.mform .neg{color:#B42A14}.mform .zero{color:#1B2433;background:#fff;border-radius:5px;padding:0 .25em}
+#mlab .small:last-of-type{max-width:none}
+@media (max-width:360px){.mform{font-size:.86rem}#mlab .btn.alt{font-size:.8rem;padding:6px 8px}}
+
+/* ===== Responsivo ===== */
+
+/* Celulares pequenos (iPhone SE, Androids de 320–360px) */
+@media (max-width:360px){
+  :root{--pad-x:16px}
+  p{font-size:1rem}
+  .card{gap:11px}
+  .ctl{grid-template-columns:74px minmax(0,1fr) 70px;font-size:.8rem;gap:8px}
+  .tiles{gap:8px}
+  .tile{padding:12px 10px}
+  .tile b{font-size:1.6rem}
+  .mem{width:calc(33.333% - 12px)}
+  .score{font-size:3.6rem}
+}
+
+/* Telas baixas (celular comum com barra do navegador): snap mais suave para não "prender" cards altos */
+@media (max-height:720px){
+  .fig svg{max-height:28vh}
+}
+
+/* Celular deitado (paisagem) */
+@media (orientation:landscape) and (max-height:500px){
+  :root{--w:100%; --pad-x:max(24px, env(safe-area-inset-left,0px))}
+  .feed{box-shadow:none}
+  .card{padding-top:calc(34px + var(--sat));padding-bottom:calc(28px + var(--sab));gap:10px}
+  h1{font-size:2rem} h2{font-size:1.6rem}
+  p{max-width:70ch}
+  .fig svg{max-height:62vh}
+  .fig{max-width:640px;width:100%;align-self:center}
+  .lab.cur{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:18px;align-content:center}
+  .lab > h2,.lab > p{grid-column:1 / -1}
+  .lab .fig{grid-column:1;grid-row:3 / span 5;align-self:center}
+  .lab .fig svg{max-height:58vh}
+  .lab .formula,.lab .ctl,.lab .btnrow,#mlab > p.small:last-of-type{grid-column:2}
+  .lab .formula{align-self:center}
+  .mem{width:calc(14.28% - 12px)}
+  .gp{aspect-ratio:16/7;max-width:640px;align-self:center}
+}
+
+/* Tablets (retrato e paisagem) */
+@media (min-width:700px) and (min-height:501px){
+  :root{--w:760px; --pad-x:56px}
+  .card{gap:18px;padding-top:calc(72px + var(--sat))}
+  h1{font-size:clamp(3rem,6vw,4rem)} h2{font-size:clamp(2.2rem,4.5vw,3rem)}
+  p{font-size:1.2rem;max-width:52ch}
+  .long{font-size:1.15rem;max-width:60ch}
+  .small{font-size:1rem}
+  .fig{border-radius:22px;padding:10px;gap:10px}
+  .fig .it{font-size:1rem}
+  .fig svg{max-height:36vh}
+  .tile{padding:20px 18px}
+  .tile b{font-size:2.6rem}
+  .tile span,.tile p{font-size:1rem}
+  .steps li{font-size:1.08rem;padding:12px 16px 12px 50px}
+  .steps li::before{top:12px;left:14px;width:26px;height:26px}
+  .list div{font-size:1.15rem}
+  .opt{font-size:1.15rem;padding:18px 20px}
+  .fb{font-size:1.08rem}
+  .ctl{grid-template-columns:130px minmax(0,1fr) 100px;font-size:1rem}
+  .lab .fig svg{max-height:32vh}
+  .team{gap:24px 18px}
+  .mem{width:calc(25% - 18px);max-width:140px}
+  .mem figcaption{font-size:.95rem}
+  .gp{max-width:560px;align-self:center}
+  .brand svg{height:52px}
+}
+
+/* Tablet deitado / telas largas: laboratório lado a lado */
+@media (min-width:1000px) and (min-height:600px){
+  :root{--w:960px}
+  .lab.cur{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:28px;row-gap:14px;align-content:center}
+  .lab > h2,.lab > p{grid-column:1 / -1}
+  .lab .fig{grid-column:1;grid-row:3 / span 5;align-self:center}
+  .lab .fig svg{max-height:52vh}
+  .lab .formula,.lab .ctl,.lab .btnrow,#mlab > p.small:last-of-type{grid-column:2}
+  .lab .formula{align-self:center}
+}
+
+/* ===== "Mude a massa": compacto para caber numa tela de iPhone 14 ===== */
+#mlab{gap:8px}
+#mlab h2{font-size:clamp(1.35rem,6vw,2.3rem)}
+#mlab > p.small{font-size:.85rem;line-height:1.3;max-width:none}
+#mlab .fig{padding:4px}
+#mlab .fig .it{font-size:.8rem}
+#mlab .fig .it span{padding:0 0 4px}
+#mlab .fig svg{height:110px;height:clamp(96px,19vh,240px);height:clamp(96px,19dvh,240px);max-height:none}
+#mlab .mform{font-size:clamp(.76rem,3.5vw,1rem);padding:8px 12px;gap:2px;line-height:1.25}
+#mlab .mform > div{grid-template-columns:4em minmax(0,1fr)}
+#mlab .ctl{grid-template-columns:56px minmax(0,1fr) 72px;font-size:.84rem;gap:8px}
+#mlab .ctl input{min-height:32px}
+#mlab .presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#mlab .presets .btn{padding:6px 4px;min-height:44px;font-size:.8rem;line-height:1.15;text-align:center}
+#mlab .presets .btn small{display:block;font-size:1em;font-weight:800}
+@media (min-width:700px) and (min-height:501px){
+  #mlab{gap:12px}
+  #mlab > p.small{font-size:1rem}
+  #mlab .fig .it{font-size:1rem}
+  #mlab .fig svg{height:clamp(140px,26vh,300px)}
+  #mlab .mform{font-size:1.05rem;padding:12px 16px}
+  #mlab .ctl{grid-template-columns:90px minmax(0,1fr) 100px;font-size:1rem}
+  #mlab .presets .btn{font-size:.95rem;padding:10px 8px}
+}
+@media (min-width:1000px) and (min-height:600px){#mlab{padding-top:calc(48px + var(--sat))}#mlab .fig svg{height:auto;max-height:42vh}}
+@media (orientation:landscape) and (max-height:500px){#mlab .fig svg{height:auto;max-height:58vh}}
+
+/* ===== Card final: obrigado + avaliação ===== */
+#team{gap:10px}
+#team .team{gap:10px 8px}
+#team .mem{width:calc(25% - 8px);max-width:58px}
+#team .ph{font-size:1rem}
+#team .mem figcaption{font-size:.72rem;margin-top:4px}
+.rate{display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.07);border-radius:16px;padding:12px}
+.rate .rq{font-weight:600;font-size:.98rem;max-width:none}
+.stars{display:flex;gap:4px}
+.st{font:inherit;font-size:2rem;line-height:1;width:44px;height:44px;padding:0;border:0;background:none;color:rgba(244,246,248,.28);cursor:pointer}
+.st.on{color:#F2B705}
+.rate input,.rate textarea{font:inherit;font-size:16px;width:100%;border-radius:12px;border:2px solid rgba(244,246,248,.25);background:rgba(0,0,0,.25);color:#F4F6F8;padding:10px 12px;-webkit-user-select:text;user-select:text;resize:none}
+.rate input::placeholder,.rate textarea::placeholder{color:rgba(244,246,248,.55)}
+.rate input:focus,.rate textarea:focus{outline:none;border-color:#F2B705}
+.rate .btn{background:#F2B705;color:#1B2433}
+.rmsg{font-size:.92rem;font-weight:600;max-width:none;min-height:0}
+.rmsg:empty{display:none}
+.rmsg.ok{color:var(--ok)}.rmsg.bad{color:var(--bad)}
+.endrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media (min-width:700px) and (min-height:501px){#team .mem{max-width:110px}#team .mem figcaption{font-size:.9rem}.rate{padding:18px}.rate .rq{font-size:1.1rem}}
+</style>
+</head>
+<body>
+<div class="prog" id="prog" aria-hidden="true"></div>
+<main class="feed" id="feed" tabindex="0" aria-label="Feed explicativo sobre tombamento de caminhões">
+
+<section class="card yellow hint">
+  <div class="brand"><svg viewBox="243 377.5 126 37" role="img" aria-label="UniBH"><g> <path style="fill:#48B6AB;" d="M358.326,401.928h-2.255c-0.376,0-0.627-0.418-0.46-0.752l5.638-11.066l-5.638-10.858 c-0.167-0.334,0.084-0.751,0.46-0.751h2.255c2.088,0,3.466,0.835,4.385,2.464l5.345,9.104l-5.262,9.104 C361.792,400.925,360.497,401.928,358.326,401.928"/> <path style="fill:#1C2D4E;" d="M308.547,403.765v-2.714l0,0v-1.253c0-3.759,1.379-5.387,5.764-5.387s5.68,1.628,5.68,5.429v3.925 c0,3.801-1.17,5.388-5.68,5.388C309.8,409.152,308.547,407.523,308.547,403.765 M303.912,398.587L303.912,398.587v5.262 c0,6.473,3.842,9.646,10.356,9.646c6.933,0,10.356-3.174,10.356-9.646v-3.884c0-6.557-3.174-9.855-9.479-9.855 c-3.174,0-5.387,1.002-6.599,2.923v-8.477c0-1.42-1.002-2.631-2.296-3.048c-0.71-0.209-1.629-0.125-1.629-0.125 c-0.376,0-0.71,0.292-0.71,0.668V398.587L303.912,398.587z"/> <path style="fill:#1C2D4E;" d="M298.483,394.202c0-1.545-1.086-2.881-2.506-3.299c-0.292-0.083-0.626-0.125-0.96-0.125h-0.794 c-0.418,0-0.752,0.334-0.752,0.752v18.5c0,1.545,1.086,2.881,2.506,3.299c0.293,0.084,0.627,0.125,0.961,0.125h0.793 c0.418,0,0.752-0.334,0.752-0.751V394.202L298.483,394.202z"/> <path style="fill:#1C2D4E;" d="M244.069,404.517c0,5.68,3.049,8.937,9.772,8.937l0,0h0.041l0,0c6.724,0,9.772-3.299,9.772-8.937 v-10.523c0-1.796-1.462-3.216-3.216-3.216h-0.752c-0.376,0-0.71,0.334-0.71,0.71v13.071c0,2.882-0.96,4.51-5.178,4.51 s-5.179-1.628-5.179-4.51v-10.565c0-1.462-1.002-2.673-2.338-3.09c-0.585-0.167-1.629-0.125-1.629-0.125 c-0.376,0-0.71,0.334-0.71,0.71v13.029H244.069z"/> <path style="fill:#1C2D4E;" d="M288.043,399.046c0-5.679-3.048-8.937-9.771-8.937l0,0h-0.042l0,0c-6.724,0-9.771,3.257-9.771,8.937 v11.233c0,1.796,1.461,3.216,3.215,3.216h0.752c0.376,0,0.71-0.334,0.71-0.71v-13.739c0-2.882,0.961-4.51,5.179-4.51 s5.178,1.628,5.178,4.51v11.233c0,1.462,1.002,2.673,2.339,3.091c0.585,0.167,1.629,0.125,1.629,0.125 c0.375,0,0.71-0.334,0.71-0.71v-13.739H288.043z"/> <path style="fill:#1C2D4E;" d="M350.058,399.965c0-6.557-3.174-9.855-9.48-9.855c-3.173,0-5.387,1.002-6.598,2.923v-8.477 c0-1.42-1.002-2.631-2.297-3.048c-0.71-0.209-1.629-0.125-1.629-0.125c-0.376,0-0.71,0.292-0.71,0.668v28.189 c0,1.795,1.462,3.215,3.216,3.215h0.71c0.376,0,0.71-0.334,0.71-0.71v-12.945c0-3.759,1.378-5.387,5.763-5.387 s5.68,1.628,5.68,5.429v10.356c0,1.796,1.462,3.216,3.216,3.216h0.751c0.376,0,0.71-0.335,0.71-0.71L350.058,399.965z"/> </g></svg></div>
+  <h1>Por que um caminhão gigante tomba?</h1>
+  <p>Toque no lado direito da tela para avançar e no esquerdo para voltar. Em 2 minutos você entende, e no final tem um quiz de 3 perguntas.</p>
+  <div class="fig" data-t='[{"a":58,"h":"low","s":"mid"}]'></div>
+  <p class="small">Trabalho A3 · Centro Universitário de Belo Horizonte</p>
+  <div class="taphint" aria-hidden="true">Toque aqui do lado direito ›</div>
+</section>
+
+<section class="card light">
+  <h2>Sobre o nosso trabalho</h2>
+  <p class="long">O tombamento de caminhões fora de estrada é um dos acidentes mais graves da operação em mineração. Esses veículos são pesados e transportam cargas de grande massa em caçambas altas. Mas afinal, o que mantém um caminhão desse porte em equilíbrio? A resposta está principalmente na posição do seu <b>Centro de Massa (CM)</b>.</p>
+</section>
+
+<section class="card yellow">
+  <h2>Por que a carga importa?</h2>
+  <p class="long">Você sabia que a forma como um caminhão é carregado pode mudar sua estabilidade? Quando a carga fica muito alta ou deslocada para um dos lados, a posição do Centro de Massa muda, podendo fazer o caminhão tombar com uma inclinação menor. Por isso, a altura e a distribuição da carga são fundamentais para a estabilidade do veículo.</p>
+</section>
+
+<section class="card light">
+  <h2>O que investigamos?</h2>
+  <p class="long">Nosso grupo investigou como a quantidade e a distribuição da carga influenciam a posição do Centro de Massa (CM) de um caminhão fora de estrada e como essas mudanças afetam seu ângulo crítico de tombamento.</p>
+</section>
+
+<section class="card night">
+  <h2>Todo objeto tem um ponto de equilíbrio</h2>
+  <p>É o <b>centro de massa</b> (CM): o ponto onde o peso inteiro parece estar concentrado.</p>
+  <div class="fig" id="ruler"></div>
+  <p>No caminhão, o CM fica entre o chassi e a carga. Se a carga fica mais alta ou mais para um lado, o CM vai junto.</p>
+</section>
+
+<section class="card light">
+  <h2>A linha do peso</h2>
+  <p>O peso do caminhão sempre puxa reto para baixo. A <b>linha do peso</b> (pontilhada) mostra essa direção: sai da bolinha roxa, o centro de massa, e desce na vertical até o chão.</p>
+  <p>O que importa é onde ela toca o chão. Se toca <b class="ok">entre os pneus</b>, o chão segura o caminhão. Se toca <b class="bad">fora do pneu de baixo</b> (o triângulo vermelho), nada o segura daquele lado e ele tomba.</p>
+  <div class="fig" data-t='[{"a":55,"h":"low","s":"down"}]'></div>
+  <p class="small">Veja a rampa subir: a linha do peso vai andando para o lado até sair de cima dos pneus.</p>
+</section>
+
+<section class="card yellow">
+  <h2>Carga alta é convite para tombar</h2>
+  <p>Carga mais alta puxa o CM para cima, e com o CM alto a linha do peso sai dos pneus com menos inclinação. Mesma rampa de 45°, só a altura muda.</p>
+  <div class="fig" data-t='[{"a":45,"h":"low","s":"mid","c":"<span class=ok>Baixa: aguenta até 52,5°</span>"},{"a":45,"h":"high","s":"mid","c":"<span class=bad>Alta: só até 42,3°</span>"}]'></div>
+  <p><b>Só por subir a carga, o limite caiu 10,3°.</b></p>
+</section>
+
+<section class="card night">
+  <h2>O lado da carga também conta</h2>
+  <p>A mesma carga em rampa de 50°. Do lado que desce, o CM e a linha do peso ficam mais perto do pneu de baixo.</p>
+  <div class="fig" data-t='[{"a":50,"h":"low","s":"up","c":"<span class=ok>Lado que sobe: 56,4°</span>"},{"a":50,"h":"low","s":"down","c":"<span class=bad>Lado que desce: 47,8°</span>"}]'></div>
+  <p>Diferença de <b>8,7°</b> no ângulo de tombamento.</p>
+</section>
+
+<section class="card yellow">
+  <h2>A fórmula, sem medo</h2>
+  <div class="formula">θ<sub>crit</sub> = arctan( dist ÷ y<sub>cm</sub> )</div>
+  <p><b>dist</b> é a distância do CM até a aresta de tombamento (o pneu de baixo): quanto a linha do peso ainda pode andar antes de sair dos pneus. <b>y<sub>cm</sub></b> é a altura do CM.</p>
+  <p>Aproximou o CM da aresta ou subiu o CM? O ângulo diminui. A massa nem aparece na conta.</p>
+  <p class="small">Pior caso do trabalho: coluna carregada com 3 × 4000 kg do lado que desce, tomba com apenas 24,8°.</p>
+</section>
+
+<section class="card night">
+  <h2>A fórmula no desenho</h2>
+  <div class="fig"><svg viewBox="0 0 320 210" role="img" aria-label="Triângulo com a altura do centro de massa, a distância até a aresta e o ângulo crítico. O triângulo gira até o lado inclinado ficar na vertical."><line x1="30" y1="175" x2="300" y2="175" stroke="var(--ink)" stroke-width="2"/><line x1="230" y1="14" x2="230" y2="175" stroke="var(--ok)" stroke-width="2.5" stroke-dasharray="6 5"/><text class="lbl" x="236" y="26" font-size="12" font-weight="700" fill="var(--ok)">linha do peso</text><g class="tri"><polygon points="230,175 140,49 230,49" fill="var(--cm)" fill-opacity=".14"/><line x1="230" y1="49" x2="230" y2="175" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 4"/><line x1="140" y1="49" x2="230" y2="49" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 4"/><line x1="230" y1="175" x2="140" y2="49" stroke="var(--cm)" stroke-width="3.5"/><path d="M230 139 A36 36 0 0 0 209.1 145.7" fill="none" stroke="var(--cm)" stroke-width="2.5"/><circle cx="140" cy="49" r="8" fill="var(--cm)" stroke="#fff" stroke-width="2.5"/><polygon points="230,175 223,189 237,189" fill="var(--bad)"/><text class="lbl" x="238" y="118" font-size="14" font-weight="700" fill="var(--ink)">y<tspan font-size="10" dy="3">cm</tspan></text><text class="lbl" x="185" y="41" font-size="14" font-weight="700" text-anchor="middle" fill="var(--ink)">dist</text><text class="lbl" x="128" y="46" font-size="13" font-weight="700" text-anchor="end" fill="var(--cm)">CM</text><text class="lbl" x="190" y="165" font-size="13" font-weight="700" text-anchor="middle" fill="var(--cm)">θ<tspan font-size="10" dy="3">crit</tspan></text></g></svg></div>
+  <p><b>y<sub>cm</sub></b> é a altura do CM e <b>dist</b> é a distância na horizontal até o pneu de baixo (o triângulo vermelho).</p>
+  <p>Quando a rampa chega a <b>θ<sub>crit</sub></b>, o lado inclinado do triângulo fica na vertical: a linha do peso passa exatamente pelo pneu de baixo. Esse é o limite.</p>
+</section>
+
+<section class="card light">
+  <h2>Exemplo passo a passo</h2>
+  <p class="small">Pior caso do trabalho (S7): 3 caixas de 4000 kg empilhadas do lado que desce, com caminhão vazio de 6000 kg.</p>
+  <ol class="steps">
+    <li><b>Massa total:</b> 6000 + 3 × 4000 = 18 000 kg</li>
+    <li><b>Altura do CM:</b> (6000·1,10 + 4000·3,30 + 4000·2,30 + 4000·1,30) ÷ 18 000 = <b>1,90 m</b></li>
+    <li><b>Deslocamento lateral:</b> (3 × 4000 · 0,933) ÷ 18 000 = <b>0,62 m</b> para o lado que desce</li>
+    <li><b>Distância à aresta:</b> dist = 1,50 − 0,62 = <b>0,88 m</b></li>
+    <li><b>Ângulo crítico:</b> arctan(0,88 ÷ 1,90) = <b>24,8°</b></li>
+  </ol>
+  <div class="res">Tomba a 24,8°. O caminhão vazio só tomba a 53,7°.</div>
+</section>
+
+<section class="card yellow" id="massa">
+  <h2>Por que a massa some da conta?</h2>
+  <div class="eq" id="eq">
+    <div class="ln" data-s="1"><span class="tag">o giro</span><span>τ = <span class="mg">M·g</span>·( dist·cosθ − y<sub>cm</sub>·senθ )</span></div>
+    <div class="ln" data-s="2"><span class="tag">quase tombando</span><span>0 = <span class="mg">M·g</span>·( dist·cosθ − y<sub>cm</sub>·senθ )</span></div>
+    <div class="ln" data-s="3"><span class="tag">tira o peso</span><span>0 = dist·cosθ − y<sub>cm</sub>·senθ</span></div>
+    <div class="ln" data-s="4"><span class="tag">empate</span><span>y<sub>cm</sub>·senθ = dist·cosθ</span></div>
+    <div class="ln" data-s="5"><span class="tag">simplifica</span><span>tan θ = dist ÷ y<sub>cm</sub></span></div>
+    <div class="ln fin" data-s="6"><span class="tag">pior caso</span><span>tan θ = 0,88 ÷ 1,90 → θ = 24,8°</span></div>
+  </div>
+  <p id="eq-say" class="say" aria-live="polite">O peso faz duas coisas ao mesmo tempo: segura o caminhão no chão e tenta derrubá-lo. A conta é: peso × (o que segura − o que derruba).</p>
+  <button class="btn alt eq-again" id="eq-again" type="button">↻ Ver a conta de novo</button>
+</section>
+
+<section class="card night lab" id="mlab">
+  <h2>Mude a massa, veja a conta</h2>
+  <p class="small">Pior caso: 3 caixas empilhadas do lado que desce. Mexa na massa e na rampa.</p>
+  <div class="fig"><div class="it"><div class="ml-box"></div><span class="live ml-live"></span></div></div>
+  <div class="formula mform" aria-live="polite">
+    <div><span class="k">peso</span><span>M·g = <span class="ml-M"></span> × 9,81 = <b class="mgv ml-W"></b></span></div>
+    <div><span class="k">segura</span><span>0,878 × cos <span class="ml-t1"></span> = <b class="ml-a"></b></span></div>
+    <div><span class="k">derruba</span><span>1,90 × sen <span class="ml-t2"></span> = <b class="ml-b"></b></span></div>
+    <div class="tau"><span class="k">giro</span><span>τ = <b class="mgv ml-W2"></b> × (<span class="ml-a2"></span> − <span class="ml-b2"></span>) = <b class="ml-tau"></b></span></div>
+    <div class="lim"><span class="k">limite</span><span>tan θ = 0,878 ÷ 1,90 → <b>24,8°</b> <span class="nomass">(sem M·g)</span></span></div>
+  </div>
+  <div class="ctl"><label for="ml-m">Massa</label><input type="range" id="ml-m" min="0" max="1000" step="1"><output id="ml-mo"></output></div>
+  <div class="ctl"><label for="ml-t">Rampa</label><input type="range" id="ml-t" min="0" max="40" step="0.1" value="15"><output id="ml-to"></output></div>
+  <div class="btnrow presets">
+    <button class="btn alt" type="button" data-m="0.7">Miniatura<small>0,7 kg</small></button>
+    <button class="btn alt" type="button" data-m="18000">Pior caso<small>18 t</small></button>
+    <button class="btn alt" type="button" data-m="600000">Gigante<small>600 t</small></button>
+  </div>
+  <p class="small">Mais massa deixa o giro mais forte e mais lento (inércia), mas ele sempre vira negativo em 24,8°.</p>
+</section>
+
+<section class="card light">
+  <h2>Pesado nem sempre tomba primeiro</h2>
+  <p>No nosso simulador, dobrar a massa melhorou o resultado.</p>
+  <div class="tiles">
+    <div class="tile"><span>12 toneladas, carga só no alto</span><b>34,3°</b><span>CM em 2,20 m</span></div>
+    <div class="tile"><span>24 toneladas, tudo cheio e centrado</span><b>36,9°</b><span>CM em 2,00 m</span></div>
+  </div>
+  <p>Quem manda é a <b>posição do CM</b>, não a balança.</p>
+</section>
+
+<section class="card yellow lab" id="lab">
+  <h2>Agora é com você</h2>
+  <p class="small">Incline a rampa e mexa na carga. Quando a linha do peso passa do pneu de baixo, o caminhão tomba.</p>
+  <div class="fig"><div class="it"><div class="lab-box"></div><span class="live ok lab-live">Rampa 0°: estável</span></div></div>
+  <div class="formula lab-formula" aria-live="polite"></div>
+  <div class="ctl"><label for="lab-t">Rampa</label><input type="range" id="lab-t" min="0" max="70" step="0.1" value="0"><output id="lab-to">0,0°</output></div>
+  <div class="ctl"><label for="lab-y">Altura da carga</label><input type="range" id="lab-y" min="1" max="3.5" step="0.1" value="3.3"><output id="lab-yo">3,3 m</output></div>
+  <div class="ctl"><label for="lab-z">Lado da carga</label><input type="range" id="lab-z" min="-0.93" max="0.93" step="0.01" value="0"><output id="lab-zo">centro</output></div>
+  <div class="btnrow"><button class="btn" id="lab-play" type="button">▶ Inclinar sozinho</button><button class="btn alt" id="lab-reset" type="button">Reiniciar</button></div>
+</section>
+
+<section class="card light">
+  <h2>Como testamos</h2>
+  <div class="tiles">
+    <div class="tile"><h3>Simulador 3D</h3><p>Feito em HTML e Three.js. Calcula CM, inércia, ângulo crítico e torque em tempo real. Rodamos 10 simulações.</p></div>
+    <div class="tile"><h3>Protótipo</h3><p>Plataforma inclinável impressa em 3D, com motor de passo e ESP32, e miniatura com gavetas e ímãs.</p></div>
+  </div>
+  <p>O ângulo crítico depende só de proporções, então a miniatura dá o mesmo θ<sub>crit</sub> do caminhão real, se a distribuição de massas for mantida.</p>
+  <p class="small">Próximo passo: medir o ângulo no protótipo e comparar com o calculado.</p>
+</section>
+
+<section class="card night">
+  <h2>Na mineração de verdade</h2>
+  <div class="list">
+    <div><b>Caçamba levantada</b> para descarregar eleva ainda mais o CM e reduz o ângulo crítico.</div>
+    <div><b>Boas práticas:</b> carregar de baixo para cima, centralizar a carga e reduzir a velocidade em rampas e terrenos inclinados.</div>
+    <div><b>Subida é pior que lateral:</b> com tudo cheio, o limite frontal é 27,7°, contra 36,9° na lateral.</div>
+    <div><b>Teste da indústria:</b> a mesa inclinável (norma SAE J2180) é exatamente o ensaio que reproduzimos.</div>
+  </div>
+</section>
+
+<section class="card yellow hint">
+  <h2>Hora do quiz</h2>
+  <p>3 perguntas rápidas. Toque na resposta que acha certa.</p>
+</section>
+
+<div id="quiz" style="display:contents"></div>
+
+<section class="card yellow" id="result">
+  <p class="q">Resultado</p>
+  <div class="score" id="score">0/3</div>
+  <h2 id="rtitle"></h2>
+  <p id="rtext"></p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn" id="team-go">Conhecer o grupo →</button>
+    <button class="btn alt" id="redo">Refazer quiz</button>
+  </div>
+</section>
+
+<section class="card night" id="team">
+  <h2>Obrigado!</h2>
+  <div class="team">
+    <figure class="mem"><div class="ph" role="img" aria-label="Foto de Alice Sena">AS</div><figcaption>Alice Sena</figcaption></figure>
+    <figure class="mem"><div class="ph" role="img" aria-label="Foto de Aline Almeida">AA</div><figcaption>Aline Almeida</figcaption></figure>
+    <figure class="mem"><div class="ph" role="img" aria-label="Foto de Débora Dias">DD</div><figcaption>Débora Dias</figcaption></figure>
+    <figure class="mem"><div class="ph" role="img" aria-label="Foto de Francklin Araújo">FA</div><figcaption>Francklin Araújo</figcaption></figure>
+    <figure class="mem"><div class="ph" role="img" aria-label="Foto de Johann Sicherl">JS</div><figcaption>Johann Sicherl</figcaption></figure>
+    <figure class="mem"><div class="ph" role="img" aria-label="Foto de Victoria Ferreira">VF</div><figcaption>Victoria Ferreira</figcaption></figure>
+    <figure class="mem"><div class="ph" role="img" aria-label="Foto de Felipe Telles">FT</div><figcaption>Felipe Telles</figcaption></figure>
+  </div>
+  <form class="rate" id="rate" novalidate>
+    <p class="rq">Que nota você dá para o nosso trabalho?</p>
+    <div class="stars" role="radiogroup" aria-label="Nota de 1 a 5">
+      <button type="button" class="st" data-v="1" role="radio" aria-checked="false" aria-label="1 estrela">★</button><button type="button" class="st" data-v="2" role="radio" aria-checked="false" aria-label="2 estrelas">★</button><button type="button" class="st" data-v="3" role="radio" aria-checked="false" aria-label="3 estrelas">★</button><button type="button" class="st" data-v="4" role="radio" aria-checked="false" aria-label="4 estrelas">★</button><button type="button" class="st" data-v="5" role="radio" aria-checked="false" aria-label="5 estrelas">★</button>
+    </div>
+    <input type="text" id="r-nome" maxlength="80" placeholder="Seu nome (opcional)" autocomplete="name" aria-label="Seu nome (opcional)">
+    <textarea id="r-msg" maxlength="1000" rows="2" placeholder="Deixe um recado para o grupo (opcional)" aria-label="Recado"></textarea>
+    <button type="submit" class="btn" id="r-send">Enviar avaliação</button>
+    <p class="rmsg" id="r-out" aria-live="polite"></p>
+  </form>
+  <div class="endrow"><button type="button" class="btn alt" id="top2">Voltar ao início</button><span class="small">Trabalho A3 · UniBH</span></div>
+</section>
+
+<button class="navbtn p" id="nav-p" type="button" aria-label="Card anterior">‹</button>
+<button class="navbtn n" id="nav-n" type="button" aria-label="Próximo card">›</button>
+</main>
+
+<script>
+(function(){
+  var OK="var(--ok)",BAD="var(--bad)";
+  function truck(o){
+    var S=24,PX=150,PY=132,a=o.a;
+    var yc=o.h==="low"?1.3:3.3,zc=o.s==="up"?-.933:o.s==="down"?.933:0;
+    var y=(6600+2000*yc)/8000,z=2000*zc/8000,dist=1.5-z,crit=Math.atan(dist/y)*180/Math.PI;
+    var ex=a>crit?Math.min(20,(a-crit)*1.4):0,r=(a+ex)*Math.PI/180;
+    var cx=(-1.5+z)*S,cy=-y*S;
+    var wx=PX+cx*Math.cos(r)-cy*Math.sin(r),wy=PY+cx*Math.sin(r)+cy*Math.cos(r);
+    var col=wx>PX?BAD:OK,bot=Math.max(162,wy+8);
+    var s='<svg viewBox="0 0 220 170" role="img" aria-label="Caminhão a '+a+' graus">';
+    s+='<g transform="translate('+PX+','+PY+') rotate('+a+')"><polygon points="-200,0 70,0 70,30 -200,30" fill="var(--ground)"/><line x1="-200" y1="0" x2="70" y2="0" stroke="var(--ink)" stroke-width="2"/></g>';
+    s+='<g transform="translate('+PX+','+PY+') rotate('+(a+ex)+')">';
+    s+='<rect x="'+-2.85*S+'" y="'+-3.8*S+'" width="'+2.7*S+'" height="'+2.7*S+'" rx="3" fill="var(--truck)" fill-opacity=".2" stroke="var(--truck-d)" stroke-width="2"/>';
+    if(o.s!=="none")s+='<rect x="'+((-1.5+zc)*S-.425*S)+'" y="'+(-yc*S-.425*S)+'" width="'+.85*S+'" height="'+.85*S+'" rx="3" fill="var(--truck-d)" stroke="var(--ink)" stroke-width="1.5"/>';
+    s+='<rect x="'+-3*S+'" y="'+-1.15*S+'" width="'+3*S+'" height="'+.45*S+'" rx="3" fill="var(--truck)" stroke="var(--truck-d)" stroke-width="1.5"/>';
+    s+='<rect x="'+-3*S+'" y="'+-S+'" width="'+.42*S+'" height="'+S+'" rx="5" fill="var(--tire)"/><rect x="'+-.42*S+'" y="'+-S+'" width="'+.42*S+'" height="'+S+'" rx="5" fill="var(--tire)"/>';
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="6" fill="var(--cm)" stroke="#fff" stroke-width="2"/></g>';
+    s+='<line x1="'+wx+'" y1="'+wy+'" x2="'+wx+'" y2="'+bot+'" stroke="'+col+'" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="'+wx+'" cy="'+bot+'" r="3.5" fill="'+col+'"/>';
+    s+='<polygon points="'+PX+','+PY+' '+(PX-7)+','+(PY+14)+' '+(PX+7)+','+(PY+14)+'" fill="var(--bad)"/></svg>';
+    return {s:s,bad:wx>PX};
+  }
+  var rmo=matchMedia("(prefers-reduced-motion:reduce)").matches,anims=[],raf=0;
+  function ease(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2}
+  function angleAt(T,t){var c=t%5700;if(c<3200)return T*ease(c/3200);if(c<4700)return T;if(c<5400)return T*(1-ease((c-4700)/700));return 0}
+  function paint(an,a){
+    var r=(an.fn||truck)({a:a,h:an.o.h,s:an.o.s});
+    an.box.innerHTML=r.s;
+    an.live.className="live "+(r.bad?"bad":"ok");
+    an.live.textContent=(an.lab||"Rampa ")+Math.round(a)+"°: "+(r.bad?(an.no||"tombou"):(an.yes||"estável"));
+  }
+  function tick(now){
+    var any=false;
+    anims.forEach(function(an){if(an.on){any=true;paint(an,angleAt(an.o.a,now-an.t0))}});
+    raf=any?requestAnimationFrame(tick):0;
+  }
+  document.querySelectorAll(".fig[data-t]").forEach(function(f){
+    var card=f.closest(".card");
+    JSON.parse(f.dataset.t).forEach(function(o){
+      var d=document.createElement("div");d.className="it";
+      var box=document.createElement("div"),cap=document.createElement("div"),live=document.createElement("span");
+      cap.innerHTML=o.c||"";
+      d.appendChild(box);d.appendChild(cap);d.appendChild(live);f.appendChild(d);
+      var an={o:o,box:box,live:live,card:card,on:false,t0:0};
+      anims.push(an);paint(an,rmo?o.a:0);
+    });
+  });
+  if(!rmo){
+    var aio=new IntersectionObserver(function(es){
+      es.forEach(function(e){anims.forEach(function(an){if(an.card===e.target){an.on=e.isIntersecting;if(an.on)an.t0=performance.now()}})});
+      if(!raf)raf=requestAnimationFrame(tick);
+    },{root:document.getElementById("feed"),threshold:.55});
+    var seen=[];anims.forEach(function(an){if(seen.indexOf(an.card)<0){seen.push(an.card);aio.observe(an.card)}});
+  }
+  // régua em equilíbrio
+  document.getElementById("ruler").innerHTML='<svg viewBox="0 0 320 150" role="img" aria-label="Régua equilibrada sobre um apoio, balançando levemente, com o centro de massa sobre o apoio"><polygon points="160,78 140,130 180,130" fill="var(--ground)"/><g class="rock"><rect x="30" y="62" width="260" height="14" rx="4" fill="var(--truck)" stroke="var(--truck-d)" stroke-width="2"/><rect x="48" y="40" width="30" height="22" rx="3" fill="var(--truck-d)"/><rect x="242" y="40" width="30" height="22" rx="3" fill="var(--truck-d)"/><circle cx="160" cy="55" r="9" fill="var(--cm)" stroke="#fff" stroke-width="3"/><text x="175" y="45" font-size="14" font-weight="700" fill="var(--cm)">CM</text></g><text x="160" y="146" font-size="12" text-anchor="middle" fill="var(--ink)">equilibra aqui</text></svg>';
+
+  // navegação estilo stories: toque à direita avança, à esquerda volta
+  var feed=document.getElementById("feed"),rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  var P=document.getElementById("prog"),cards=[],cur=0,bPrev=document.getElementById("nav-p"),bNext=document.getElementById("nav-n");
+  function show(i,dir){
+    if(i<0||i>=cards.length)return;
+    cards.forEach(function(c){c.classList.remove("cur","in-next","in-prev")});
+    var c=cards[i];c.classList.add("cur");c.scrollTop=0;
+    if(dir&&!rm)c.classList.add(dir>0?"in-next":"in-prev");
+    cur=i;mark();
+    bPrev.hidden=i===0;bNext.hidden=i===cards.length-1;
+  }
+  function next(){show(cur+1,1)}
+  function prev(){show(cur-1,-1)}
+  function go(el){
+    if(el&&!el.classList.contains("card"))el=el.querySelector(".card");
+    var i=cards.indexOf(el);if(i>=0)show(i,i>=cur?1:-1);
+  }
+  // toques em botões, sliders e opções do quiz não trocam de card
+  var INTER="button,a,input,label,select,textarea,form,.opt,.ctl,.fb";
+  var down=false,sx=0,sy=0,moved=false,swiped=false;
+  feed.addEventListener("pointerdown",function(e){down=true;sx=e.clientX;sy=e.clientY;moved=false;swiped=false});
+  feed.addEventListener("pointermove",function(e){if(down&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))moved=true});
+  feed.addEventListener("pointercancel",function(){down=false;moved=true});
+  feed.addEventListener("pointerup",function(e){
+    if(!down)return;down=false;
+    var dx=e.clientX-sx,dy=e.clientY-sy;
+    if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy)&&!e.target.closest(INTER)){swiped=true;if(dx<0)next();else prev()}
+  });
+  feed.addEventListener("click",function(e){
+    if(moved||swiped||e.target.closest(INTER))return;
+    var r=feed.getBoundingClientRect();
+    if(e.clientX-r.left<r.width*.3)prev();else next();
+  });
+  bPrev.addEventListener("click",prev);bNext.addEventListener("click",next);
+  document.addEventListener("keydown",function(e){
+    var t=e.target;
+    if(t.closest&&t.closest("input,select,textarea"))return;
+    var k=e.key;
+    if(k===" "&&t.closest&&t.closest("button"))return;
+    if(k==="ArrowRight"||k==="ArrowDown"||k==="PageDown"||k===" "){e.preventDefault();next()}
+    else if(k==="ArrowLeft"||k==="ArrowUp"||k==="PageUp"){e.preventDefault();prev()}
+  });
+
+  // quiz
+  var Q=[
+   {q:"O que mais decide o ângulo em que o caminhão tomba?",o:["O peso total da carga","A posição do centro de massa","O tamanho dos pneus"],a:1,e:"Isso mesmo. θcrit = arctan(dist ÷ ycm) depende da posição do CM, e a massa nem aparece na conta."},
+   {q:"Duas cargas iguais, uma baixa e outra alta, na mesma rampa. Qual caminhão tomba primeiro?",o:["Os dois tombam juntos","O de carga baixa","O de carga alta"],a:2,e:"Carga alta eleva o CM, e o ângulo crítico diminui. No trabalho, subir a carga tirou 10,3° do limite."},
+   {q:"A mesma carga pode ficar do lado que sobe ou do lado que desce da rampa. Em qual o caminhão tomba mais cedo?",o:["Lado que desce","Lado que sobe","Tanto faz"],a:0,e:"No lado que desce, o CM fica mais perto da aresta de tombamento: a distância cai de 1,50 m para 1,27 m."}
+  ];
+  var quiz=document.getElementById("quiz"),score=0,done=0;
+  function build(){
+    quiz.innerHTML="";score=0;done=0;
+    Q.forEach(function(it,i){
+      var c=document.createElement("section");c.className="card light";
+      c.innerHTML='<p class="q">Pergunta '+(i+1)+' de 3</p><h2 style="font-size:clamp(1.4rem,6vw,1.9rem)">'+it.q+'</h2><div class="opts"></div><div class="fb"></div>';
+      var box=c.querySelector(".opts"),fb=c.querySelector(".fb");
+      it.o.forEach(function(t,k){
+        var b=document.createElement("button");b.className="opt";b.textContent=t;
+        b.addEventListener("click",function(){
+          var ok=k===it.a;if(ok)score++;done++;
+          Array.prototype.forEach.call(box.children,function(x,j){x.disabled=true;if(j===it.a)x.classList.add("right");else if(x===b)x.classList.add("wrong")});
+          fb.innerHTML=(ok?"<b class=ok>Acertou!</b> ":"<b class=bad>Quase.</b> ")+it.e+'<div style="margin-top:10px"><button class="btn">'+(i<2?"Próxima":"Ver resultado")+'</button></div>';
+          fb.classList.add("show");
+          fb.querySelector(".btn").addEventListener("click",function(){go(c.nextElementSibling||document.getElementById("result"))});
+          if(done===3)finish();
+        });
+        box.appendChild(b);
+      });
+      quiz.appendChild(c);
+    });
+    document.getElementById("score").textContent="0/3";
+    document.getElementById("rtitle").textContent="Responda o quiz";
+    document.getElementById("rtext").textContent="Volte e responda as 3 perguntas.";
+    prog();
+  }
+  function finish(){
+    document.getElementById("score").textContent=score+"/3";
+    var m=[["Vamos de novo?","O centro de massa é traiçoeiro. Role de volta pelos cards e tente outra vez."],["Está no caminho","Você pegou parte da ideia. Revise os cards sobre altura e lado da carga."],["Muito bem!","Falta só um detalhe. Uma revisada rápida e você explica para qualquer um."],["Gabaritou!","Quem manda no tombamento é o centro de massa, e agora você sabe explicar por quê."]][score];
+    document.getElementById("rtitle").textContent=m[0];document.getElementById("rtext").textContent=m[1];
+  }
+  document.getElementById("redo").addEventListener("click",function(){build();go(quiz.firstElementChild)});
+  document.getElementById("team-go").addEventListener("click",function(){go(document.getElementById("team"))});
+
+  // progresso
+  function prog(){
+    cards=Array.prototype.slice.call(feed.querySelectorAll(".card"));
+    P.innerHTML="";cards.forEach(function(){P.appendChild(document.createElement("i"))});
+    show(Math.min(cur,cards.length-1),0);
+  }
+  function mark(){Array.prototype.forEach.call(P.children,function(s,i){s.className=i<=cur?"on":""})}
+  // avatares fictícios (ilustrações) e fotos reais opcionais em fotos/<nome>.jpg|png|webp
+  var AV=[{bg:"#F2B705",sk:"#E8B48A",hr:"#3B2A20",st:"long"},{bg:"#7FB7D9",sk:"#F1CDAF",hr:"#C98A3A",st:"bun"},{bg:"#B9A6E8",sk:"#8D5A3B",hr:"#1E1A18",st:"curly"},{bg:"#8FD0A8",sk:"#D79A6E",hr:"#2B211C",st:"short"},{bg:"#F2A28C",sk:"#F4D2B8",hr:"#6B4A2F",st:"short"},{bg:"#9AC7C0",sk:"#A86B47",hr:"#2A1F1A",st:"long"},{bg:"#E7C46A",sk:"#EBBE98",hr:"#2E2A2A",st:"short"}];
+  function avatar(a){
+    var back="",front='<path d="M33 41C33 22 67 22 67 41C61 33 39 33 33 41Z" fill="'+a.hr+'"/>';
+    if(a.st==="long")back='<rect x="30" y="30" width="40" height="50" rx="18" fill="'+a.hr+'"/>';
+    if(a.st==="bun")back='<circle cx="50" cy="20" r="9" fill="'+a.hr+'"/>';
+    if(a.st==="curly")back=[[34,30],[50,23],[66,30],[31,43],[69,43]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="11" fill="'+a.hr+'"/>'}).join("");
+    return '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="'+a.bg+'"/>'+back+'<path d="M12 100C12 78 30 68 50 68S88 78 88 100Z" fill="#1B2433" opacity=".85"/><rect x="44" y="56" width="12" height="16" fill="'+a.sk+'"/><circle cx="50" cy="43" r="18" fill="'+a.sk+'"/>'+front+'<circle cx="43.5" cy="45" r="1.8" fill="#222"/><circle cx="56.5" cy="45" r="1.8" fill="#222"/><path d="M44 52q6 5 12 0" stroke="#222" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+  }
+  var FB=["alice","aline","debora","francklin","johann","victoria","felipe"],FX=["jpg","png","webp"];
+  document.querySelectorAll(".team .ph").forEach(function(el,i){
+    var nm=el.getAttribute("aria-label").replace("Foto de ","");
+    el.innerHTML=avatar(AV[i]);
+    (function tryExt(k){
+      if(k>=FX.length)return;
+      var im=new Image();
+      im.onload=function(){el.innerHTML="";im.alt="Foto de "+nm;el.appendChild(im)};
+      im.onerror=function(){tryExt(k+1)};
+      im.src="fotos/"+FB[i]+"."+FX[k];
+    })(0);
+  });
+  document.getElementById("top2").addEventListener("click",function(){go(feed.firstElementChild)});
+  build();
+})();
+</script>
+<script>
+(function(){
+  var OK="var(--ok)",BAD="var(--bad)",S=24,PX=150,PY=132;
+  var root=document.getElementById("lab");if(!root)return;
+  var box=root.querySelector(".lab-box"),live=root.querySelector(".lab-live"),frm=root.querySelector(".lab-formula");
+  var sT=document.getElementById("lab-t"),sY=document.getElementById("lab-y"),sZ=document.getElementById("lab-z");
+  var oT=document.getElementById("lab-to"),oY=document.getElementById("lab-yo"),oZ=document.getElementById("lab-zo");
+  var bP=document.getElementById("lab-play"),bR=document.getElementById("lab-reset");
+  var rmo=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  var theta=0,yc=3.3,zc=0,ex=0,playing=false,raf=0,last=0;
+  function f(v,n){return v.toFixed(n).replace(".",",")}
+  function model(){var y=(6600+2000*yc)/8000,z=2000*zc/8000,dist=1.5-z;return{y:y,z:z,dist:dist,crit:Math.atan(dist/y)*180/Math.PI}}
+  function target(){var m=model();return theta>m.crit?Math.max(0,Math.min(25,(theta-m.crit)*1.4,80-theta)):0}
+  function draw(){
+    var m=model(),a=theta,r=(a+ex)*Math.PI/180;
+    var cx=(-1.5+m.z)*S,cy=-m.y*S;
+    var wx=PX+cx*Math.cos(r)-cy*Math.sin(r),wy=PY+cx*Math.sin(r)+cy*Math.cos(r);
+    var bad=wx>PX,near=Math.abs(a-m.crit)<0.6,col=bad?BAD:OK,bot=Math.max(162,wy+8);
+    var s='<svg viewBox="0 0 220 170" role="img" aria-label="Caminhão em rampa de '+f(a,1)+' graus, ângulo crítico '+f(m.crit,1)+' graus">';
+    s+='<g transform="translate('+PX+','+PY+') rotate('+a+')"><polygon points="-200,0 70,0 70,30 -200,30" fill="var(--ground)"/><line x1="-200" y1="0" x2="70" y2="0" stroke="var(--ink)" stroke-width="2"/></g>';
+    s+='<g transform="translate('+PX+','+PY+') rotate('+(a+ex)+')">';
+    s+='<rect x="'+-2.85*S+'" y="'+-3.8*S+'" width="'+2.7*S+'" height="'+2.7*S+'" rx="3" fill="var(--truck)" fill-opacity=".2" stroke="var(--truck-d)" stroke-width="2"/>';
+    s+='<rect x="'+((-1.5+zc)*S-.425*S)+'" y="'+(-yc*S-.425*S)+'" width="'+.85*S+'" height="'+.85*S+'" rx="3" fill="var(--truck-d)" stroke="var(--ink)" stroke-width="1.5"/>';
+    s+='<rect x="'+-3*S+'" y="'+-1.15*S+'" width="'+3*S+'" height="'+.45*S+'" rx="3" fill="var(--truck)" stroke="var(--truck-d)" stroke-width="1.5"/>';
+    s+='<rect x="'+-3*S+'" y="'+-S+'" width="'+.42*S+'" height="'+S+'" rx="5" fill="var(--tire)"/><rect x="'+-.42*S+'" y="'+-S+'" width="'+.42*S+'" height="'+S+'" rx="5" fill="var(--tire)"/>';
+    s+='<polygon points="0,0 '+cx+',0 '+cx+','+cy+'" fill="var(--cm)" fill-opacity=".16"/>';
+    s+='<line x1="0" y1="0" x2="'+cx+'" y2="'+cy+'" stroke="var(--cm)" stroke-width="'+(near?5:2.5)+'" stroke-linecap="round"/>';
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="6" fill="var(--cm)" stroke="#fff" stroke-width="2"/></g>';
+    s+='<line x1="'+wx+'" y1="'+wy+'" x2="'+wx+'" y2="'+bot+'" stroke="'+col+'" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="'+wx+'" cy="'+bot+'" r="3.5" fill="'+col+'"/>';
+    s+='<polygon points="'+PX+','+PY+' '+(PX-7)+','+(PY+14)+' '+(PX+7)+','+(PY+14)+'" fill="var(--bad)"/></svg>';
+    box.innerHTML=s;
+    live.className="live lab-live "+(bad?"bad":"ok");
+    live.textContent="Rampa "+Math.round(a)+"°: "+(bad?"tombou":near?"no limite: peso sobre o pneu":"estável");
+    frm.innerHTML="θ<sub>crit</sub> = arctan("+f(m.dist,2)+" ÷ "+f(m.y,2)+") = "+f(m.crit,1)+"°";
+    oT.textContent=f(a,1)+"°";oY.textContent=f(yc,1)+" m";
+    oZ.textContent=Math.abs(zc)<0.005?"centro":f(Math.abs(zc),2)+" m "+(zc>0?"desce":"sobe");
+  }
+  function setBtn(){bP.textContent=playing?"❚❚ Pausar":"▶ Inclinar sozinho"}
+  function step(ts){
+    raf=0;var dt=Math.min(.05,(ts-last)/1000||.016);last=ts;var m=model();
+    if(playing){
+      var nr=Math.abs(theta-m.crit)<3;theta+=(nr?3:7)*dt;
+      var stop=Math.min(70,m.crit+8);
+      if(theta>=stop){theta=stop;playing=false;setBtn()}
+      sT.value=theta;
+    }
+    var t=target();
+    ex=rmo?t:ex+(t-ex)*Math.min(1,dt*6);
+    if(Math.abs(t-ex)<.05)ex=t;
+    draw();
+    if(playing||ex!==t)raf=requestAnimationFrame(step);
+  }
+  function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(step)}}
+  function stopPlay(){playing=false;setBtn()}
+  sT.addEventListener("input",function(){theta=+sT.value;stopPlay();kick()});
+  sY.addEventListener("input",function(){yc=+sY.value;kick()});
+  sZ.addEventListener("input",function(){zc=+sZ.value;kick()});
+  bP.addEventListener("click",function(){
+    if(playing){stopPlay();return}
+    var m=model();
+    if(rmo){theta=Math.min(70,m.crit+6);sT.value=theta;draw();kick();return}
+    if(theta>=Math.min(70,m.crit+8)-.01){theta=0;ex=0;sT.value=0}
+    playing=true;setBtn();kick();
+  });
+  bR.addEventListener("click",function(){
+    playing=false;setBtn();theta=0;ex=0;yc=3.3;zc=0;
+    sT.value=0;sY.value=3.3;sZ.value=0;draw();
+  });
+  new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting&&playing)stopPlay()})},{root:document.getElementById("feed"),threshold:.3}).observe(root);
+  draw();
+})();
+</script>
+<script>
+(function(){
+  var card=document.getElementById("massa");if(!card)return;
+  var lines=card.querySelectorAll(".eq .ln"),say=document.getElementById("eq-say"),again=document.getElementById("eq-again");
+  var mgs=card.querySelectorAll(".ln[data-s='2'] .mg");
+  var rmo=matchMedia("(prefers-reduced-motion:reduce)").matches,timers=[],played=false;
+  var TXT=[
+    "O peso faz duas coisas ao mesmo tempo: segura o caminhão no chão e tenta derrubá-lo. A conta é: peso × (o que segura − o que derruba).",
+    "Quase tombando, o que segura e o que derruba ficam do mesmo tamanho. Um menos o outro dá zero, então o giro também dá zero.",
+    "Olhe o M·g: é o peso, multiplicando tudo. Peso × (alguma coisa) = 0. O peso não é zero, então quem tem que ser zero é a 'alguma coisa'. É como 5 × ? = 0: o ? só pode ser 0.",
+    "Por isso o peso pode sair da conta: com ou sem ele, a resposta é a mesma. Sobra só a disputa entre o que segura e o que derruba.",
+    "Ou seja: o que derruba é igual ao que segura. Empate.",
+    "Esse empate vira uma conta só de medidas: distância até o pneu ÷ altura do centro de massa.",
+    "No pior caso do trabalho: 0,88 ÷ 1,90 dá 24,8°. A massa nem foi usada."
+  ];
+  function at(ms,fn){timers.push(setTimeout(fn,rmo?0:ms))}
+  function reset(){
+    timers.forEach(clearTimeout);timers=[];
+    lines.forEach(function(l){l.classList.remove("show","past")});
+    mgs.forEach(function(m){m.classList.remove("hit","gone")});
+  }
+  function show(i,t){
+    lines.forEach(function(l,k){if(k<i)l.classList.add("past");else l.classList.remove("past")});
+    lines[i].classList.add("show");say.textContent=TXT[t];
+  }
+  function play(){
+    reset();played=true;
+    at(200,function(){show(0,0)});
+    at(4200,function(){show(1,1)});
+    at(8200,function(){mgs.forEach(function(m){m.classList.add("hit")});say.textContent=TXT[2]});
+    at(13500,function(){mgs.forEach(function(m){m.classList.remove("hit");m.classList.add("gone")});say.textContent=TXT[3]});
+    at(16500,function(){show(2,3)});
+    at(19000,function(){show(3,4)});
+    at(21500,function(){show(4,5)});
+    at(24500,function(){show(5,6)});
+    if(rmo){lines.forEach(function(l){l.classList.add("show")});mgs.forEach(function(m){m.classList.add("gone")});say.textContent=TXT[6]}
+  }
+  again.addEventListener("click",play);
+  new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting&&!played)play();
+    if(!e.isIntersecting&&played){played=false}
+  })},{root:document.getElementById("feed"),threshold:.5}).observe(card);
+
+})();
+</script>
+<script>
+(function(){
+  var root=document.getElementById("mlab");if(!root)return;
+  var S=24,PX=150,PY=132,MIN=0.7,MAX=600000;
+  var Y=1.90,Z=12000*0.933/18000,DIST=1.5-Z,CRIT=Math.atan(DIST/Y)*180/Math.PI;
+  var box=root.querySelector(".ml-box"),live=root.querySelector(".ml-live");
+  var sM=document.getElementById("ml-m"),sT=document.getElementById("ml-t"),oM=document.getElementById("ml-mo"),oT=document.getElementById("ml-to");
+  var q=function(c){return root.querySelectorAll("."+c)};
+  var rmo=matchMedia("(prefers-reduced-motion:reduce)").matches,M=18000,theta=15,ex=0,raf=0,last=0;
+  function fm(v,d){return v.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d})}
+  function sig(v){var a=Math.abs(v);return a>=1000?fm(v,0):a>=10?fm(v,1):fm(v,2)}
+  function kg(m){return m>=1000?fm(m/1000,m<1e4?1:0)+" t":fm(m,m<10?1:0)+" kg"}
+  function set(c,t){q(c).forEach(function(e){e.textContent=t})}
+  function frac(m){return Math.log(m/MIN)/Math.log(MAX/MIN)}
+  function target(){return theta>CRIT?Math.min(25,(theta-CRIT)*1.6+6):0}
+  function draw(){
+    var a=theta,r=(a+ex)*Math.PI/180,cx=(-1.5+Z)*S,cy=-Y*S;
+    var wx=PX+cx*Math.cos(r)-cy*Math.sin(r),wy=PY+cx*Math.sin(r)+cy*Math.cos(r);
+    var bad=wx>PX+0.01,col=bad?"var(--bad)":"var(--ok)",bot=Math.max(162,wy+8);
+    var L=10+58*frac(M),bx=(-1.5+0.933)*S;
+    var s='<svg viewBox="0 0 220 170" role="img" aria-label="Caminhão de '+kg(M)+' em rampa de '+fm(a,1)+' graus">';
+    s+='<defs><marker id="mlh" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--bad)"/></marker></defs>';
+    s+='<g transform="translate('+PX+','+PY+') rotate('+a+')"><polygon points="-200,0 70,0 70,30 -200,30" fill="var(--ground)"/><line x1="-200" y1="0" x2="70" y2="0" stroke="var(--ink)" stroke-width="2"/></g>';
+    s+='<g transform="translate('+PX+','+PY+') rotate('+(a+ex)+')">';
+    s+='<rect x="'+-2.85*S+'" y="'+-3.8*S+'" width="'+2.7*S+'" height="'+2.7*S+'" rx="3" fill="var(--truck)" fill-opacity=".2" stroke="var(--truck-d)" stroke-width="2"/>';
+    [1.3,2.3,3.3].forEach(function(h){s+='<rect x="'+(bx-.425*S)+'" y="'+(-h*S-.425*S)+'" width="'+.85*S+'" height="'+.85*S+'" rx="3" fill="var(--truck-d)" stroke="var(--ink)" stroke-width="1.5"/>'});
+    s+='<rect x="'+-3*S+'" y="'+-1.15*S+'" width="'+3*S+'" height="'+.45*S+'" rx="3" fill="var(--truck)" stroke="var(--truck-d)" stroke-width="1.5"/>';
+    s+='<rect x="'+-3*S+'" y="'+-S+'" width="'+.42*S+'" height="'+S+'" rx="5" fill="var(--tire)"/><rect x="'+-.42*S+'" y="'+-S+'" width="'+.42*S+'" height="'+S+'" rx="5" fill="var(--tire)"/>';
+    s+='</g>';
+    s+='<line x1="'+wx+'" y1="'+wy+'" x2="'+wx+'" y2="'+bot+'" stroke="'+col+'" stroke-width="2" stroke-dasharray="5 4"/>';
+    s+='<line x1="'+wx+'" y1="'+wy+'" x2="'+wx+'" y2="'+(wy+L)+'" stroke="var(--bad)" stroke-width="'+(2+3*frac(M))+'" marker-end="url(#mlh)"/>';
+    s+='<text class="lbl" x="'+(wx-6)+'" y="'+(wy+L/2+4)+'" text-anchor="end" font-size="11" font-weight="800" fill="var(--bad)">M·g</text>';
+    s+='<circle cx="'+wx+'" cy="'+wy+'" r="6" fill="var(--cm)" stroke="#fff" stroke-width="2"/>';
+    s+='<polygon points="'+PX+','+PY+' '+(PX-7)+','+(PY+14)+' '+(PX+7)+','+(PY+14)+'" fill="var(--bad)"/></svg>';
+    box.innerHTML=s;
+    // fórmula
+    var t=a*Math.PI/180,W=M*9.81,A=DIST*Math.cos(t),B=Y*Math.sin(t),tau=W*(A-B),near=Math.abs(a-CRIT)<0.15;
+    set("ml-M",fm(M,M<10?1:0)+" kg");set("ml-W",sig(W)+" N");set("ml-W2",sig(W)+" N");
+    set("ml-t1",fm(a,1)+"°");set("ml-t2",fm(a,1)+"°");
+    set("ml-a",fm(A,3)+" m");set("ml-b",fm(B,3)+" m");set("ml-a2",fm(A,3));set("ml-b2",fm(B,3));
+    var te=root.querySelector(".ml-tau");
+    te.textContent=near?"≈ 0 N·m":sig(tau)+" N·m";
+    te.className="ml-tau "+(near?"zero":tau>0?"pos":"neg");
+    live.className="live ml-live "+(bad?"bad":"ok");
+    live.textContent=kg(M)+" · rampa "+fm(a,1)+"°: "+(near?"no limite!":tau>0?"giro positivo, fica em pé":"giro negativo, tomba");
+    oM.textContent=kg(M);oT.textContent=fm(a,1)+"°";
+    root.querySelectorAll(".presets .btn").forEach(function(b){b.classList.toggle("sel",Math.abs(+b.dataset.m-M)/M<0.02)});
+  }
+  function step(ts){raf=0;var dt=Math.min(.05,(ts-last)/1000||.016);last=ts;var t=target();ex=rmo?t:ex+(t-ex)*Math.min(1,dt*7);if(Math.abs(t-ex)<.05)ex=t;draw();if(ex!==t)raf=requestAnimationFrame(step)}
+  function kick(){if(!raf){last=performance.now();raf=requestAnimationFrame(step)}}
+  function setM(m){M=m;sM.value=Math.round(1000*frac(m))}
+  sM.addEventListener("input",function(){var m=MIN*Math.pow(MAX/MIN,sM.value/1000);M=m>=1000?Math.round(m/100)*100:m>=10?Math.round(m):Math.round(m*10)/10;kick()});
+  sT.addEventListener("input",function(){theta=+sT.value;if(Math.abs(theta-CRIT)<0.35)theta=Math.round(CRIT*10)/10;kick()});
+  root.querySelectorAll(".presets .btn").forEach(function(b){b.addEventListener("click",function(){setM(+b.dataset.m);kick()})});
+  setM(18000);draw();
+})();
+</script>
+<script>
+/* ===== Avaliação → Google Forms → planilha =====
+   Cole aqui o "link pré-preenchido" do seu Google Forms,
+   gerado com as respostas: Nota = 5, Nome = nome, Recado = recado */
+var FORM_LINK="";
+(function(){
+  var f=document.getElementById("rate");if(!f)return;
+  var stars=f.querySelectorAll(".st"),out=document.getElementById("r-out"),send=document.getElementById("r-send"),nota=0;
+  function paint(n){stars.forEach(function(b){var on=+b.dataset.v<=n;b.classList.toggle("on",on);b.setAttribute("aria-checked",+b.dataset.v===n?"true":"false")})}
+  stars.forEach(function(b){b.addEventListener("click",function(){nota=+b.dataset.v;paint(nota);out.textContent=""})});
+  // lê o link pré-preenchido e descobre qual campo (entry.xxx) é nota, nome e recado
+  function parseForm(link){
+    try{
+      var u=new URL(link),c={url:u.origin+u.pathname.replace(/\/viewform.*$/,"/formResponse")};
+      u.searchParams.forEach(function(v,k){
+        if(k.indexOf("entry.")!==0)return;
+        v=v.trim().toLowerCase();
+        if(v==="5")c.nota=k;else if(v==="nome")c.nome=k;else if(v==="recado")c.recado=k;
+      });
+      return c.nota&&/\/formResponse$/.test(c.url)?c:null;
+    }catch(e){return null}
+  }
+  function msg(t,ok){out.textContent=t;out.className="rmsg "+(ok?"ok":"bad")}
+  var sent=false;try{sent=localStorage.getItem("a3-avaliou")==="1"}catch(e){}
+  if(sent){send.disabled=true;msg("Você já enviou sua avaliação. Obrigado!",true)}
+  f.addEventListener("submit",function(e){
+    e.preventDefault();
+    if(!nota){msg("Escolha de 1 a 5 estrelas.",false);return}
+    var cfg=parseForm(FORM_LINK);
+    if(!cfg){msg("O envio ainda não foi configurado.",false);return}
+    send.disabled=true;send.textContent="Enviando…";
+    var body=new URLSearchParams();
+    body.append(cfg.nota,String(nota));
+    if(cfg.nome)body.append(cfg.nome,document.getElementById("r-nome").value.trim());
+    if(cfg.recado)body.append(cfg.recado,document.getElementById("r-msg").value.trim());
+    fetch(cfg.url,{method:"POST",mode:"no-cors",body:body}).then(function(){
+      send.textContent="Enviado ✓";msg("Recebemos sua avaliação. Obrigado!",true);
+      try{localStorage.setItem("a3-avaliou","1")}catch(e){}
+    }).catch(function(){
+      send.disabled=false;send.textContent="Enviar avaliação";msg("Não deu para enviar. Confira a internet e tente de novo.",false);
+    });
+  });
+})();
+</script>
+</body>
+</html>
